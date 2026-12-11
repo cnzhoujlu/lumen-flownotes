@@ -1,10 +1,6 @@
 # Lumen Notes — manual TestFlight workflow.
 #
-# Repository URL intentionally left blank:
-#   REPOSITORY_URL: "YOUR_REPOSITORY_URL"
-#
-# Replace YOUR_APP_STORE_CONNECT_INTEGRATION with the existing
-# App Store Connect integration name configured in Codemagic.
+# Repository URL and Codemagic App Store Connect integration are configured.
 #
 # This workflow has no `triggering` block, so it only runs when started
 # manually from the Codemagic UI. No GitHub Actions workflow is included.
@@ -16,7 +12,7 @@ workflows:
     max_build_duration: 60
 
     integrations:
-      app_store_connect: YOUR_APP_STORE_CONNECT_INTEGRATION
+      app_store_connect: "Lumen CI"
 
     environment:
       xcode: latest
@@ -24,7 +20,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.cnzhou.lumenotes
       vars:
-        REPOSITORY_URL: "YOUR_REPOSITORY_URL"
+        REPOSITORY_URL: "https://github.com/cnzhoujlu/lumen-flownotes.git"
         BUNDLE_ID: "com.cnzhou.lumenotes"
         XCODE_PROJECT: "LumenNotes.xcodeproj"
         XCODE_SCHEME: "LumenNotes"

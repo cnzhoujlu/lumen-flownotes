@@ -365,31 +365,31 @@ Tools/              可复现的图标、Xcode 工程与静态校验脚本
 
 `codemagic.yaml` 只包含一个**手动触发**工作流，没有 `triggering` 配置，也没有 GitHub Actions。
 
-使用前替换：
+当前已配置：
 
 ```yaml
 integrations:
-  app_store_connect: YOUR_APP_STORE_CONNECT_INTEGRATION
+  app_store_connect: "Lumen CI"
+
+vars:
+  REPOSITORY_URL: "https://github.com/cnzhoujlu/lumen-flownotes.git"
 ```
 
-并把仓库地址占位符替换为真实地址：
-
-```yaml
-REPOSITORY_URL: "YOUR_REPOSITORY_URL"
-```
+工程 Team ID 为 `U5PY3KBVFZ`，Bundle ID 为 `com.cnzhou.lumenotes`。
 
 前置条件：
 
 - App Store Connect 中已创建 Bundle ID 为 `com.cnzhou.lumenotes` 的 App 记录
-- Codemagic 的 App Store Connect 集成拥有签名与上传权限
-- `ios_signing` 能找到匹配的 App Store 分发证书与描述文件
+- Codemagic 的 `Lumen CI` Apple Developer Portal 集成可用
+- Codemagic Code signing identities 中已有匹配的 App Store 分发证书与描述文件
+- App Store Connect 协议已签署，API Key 权限为 App Manager
 
 工作流会：
 
 1. `xcode-project use-profiles`
 2. 用 Unix 时间戳写入递增的 `CFBundleVersion`
 3. 归档并导出 IPA
-4. 通过既有 App Store Connect 集成上传 TestFlight
+4. 通过 `Lumen CI` 集成上传 TestFlight
 
 ## 验证边界
 

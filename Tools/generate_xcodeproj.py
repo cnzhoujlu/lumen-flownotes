@@ -234,6 +234,7 @@ target_debug_settings = {
     "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
     "CODE_SIGN_STYLE": "Automatic",
     "CURRENT_PROJECT_VERSION": "1",
+    "DEVELOPMENT_TEAM": "U5PY3KBVFZ",
     "ENABLE_PREVIEWS": "YES",
     "GENERATE_INFOPLIST_FILE": "NO",
     "INFOPLIST_FILE": "LumenNotes/Resources/Info.plist",

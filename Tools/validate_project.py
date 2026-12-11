@@ -74,6 +74,10 @@ def check_info() -> dict:
         info.get("LumenAPIBaseURL") == "$(LUMEN_API_BASE_URL)",
         "Info.plist API base URL must be injected",
     )
+    check(
+        info.get("ITSAppUsesNonExemptEncryption") is False,
+        "Export compliance declaration missing",
+    )
     return info
 
 
@@ -103,6 +107,7 @@ def check_pbxproj() -> None:
         "Bundle identifier missing",
     )
     check("SWIFT_VERSION = 5.0;" in text, "Swift version missing")
+    check("DEVELOPMENT_TEAM = U5PY3KBVFZ;" in text, "Development team missing")
     check("LUMEN_API_MODE = mock;" in text, "Default Mock API mode missing")
     check('LUMEN_API_BASE_URL = "";' in text, "API base URL must default empty")
     check('productType = "com.apple.product-type.application";' in text, "App product type")
@@ -154,11 +159,11 @@ def check_codemagic() -> None:
     check("triggering:" not in text, "Codemagic must remain manual-only")
     check("submit_to_testflight: true" in text, "TestFlight publishing missing")
     check("submit_to_app_store: false" in text, "App Store submission must stay off")
-    check("YOUR_REPOSITORY_URL" in text, "Repository placeholder missing")
     check(
-        "YOUR_APP_STORE_CONNECT_INTEGRATION" in text,
-        "App Store Connect integration placeholder missing",
+        "https://github.com/cnzhoujlu/lumen-flownotes.git" in text,
+        "Repository URL missing",
     )
+    check('app_store_connect: "Lumen CI"' in text, "App Store Connect integration missing")
     check("com.cnzhou.lumenotes" in text, "Codemagic bundle id missing")
     check("xcode-project use-profiles" in text, "Profile setup missing")
     check("xcode-project build-ipa" in text, "IPA build missing")
