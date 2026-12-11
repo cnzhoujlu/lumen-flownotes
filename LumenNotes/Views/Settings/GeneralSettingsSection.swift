@@ -2,7 +2,7 @@ import SwiftUI
 
 struct GeneralSettingsSection: View {
     @AppStorage(PreferenceKeys.defaultLandingPage)
-    private var landingPageRaw = PreferenceKeys.defaultLandingPage
+    private var landingPageRaw = PreferenceKeys.defaultLandingPageValue
 
     @AppStorage(PreferenceKeys.autoLock)
     private var autoLockRaw = PreferenceKeys.defaultAutoLock

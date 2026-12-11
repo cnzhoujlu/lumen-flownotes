@@ -350,6 +350,16 @@ def check_swift() -> None:
     check(len(settings_files) >= 10, "Settings section file count looks incomplete")
     check(len(settings_core) >= 4, "Settings core file count looks incomplete")
 
+    preference_text = "".join(
+        path.read_text(encoding="utf-8")
+        for path in settings_core
+    )
+    preference_names = re.findall(r"static let ([A-Za-z0-9_]+)", preference_text)
+    check(
+        len(preference_names) == len(set(preference_names)),
+        "Duplicate PreferenceKeys static declaration",
+    )
+
     settings_text = "".join(
         path.read_text(encoding="utf-8")
         for path in settings_files + settings_core

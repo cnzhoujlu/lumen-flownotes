@@ -45,7 +45,7 @@ extension PreferenceKeys {
     // Defaults
     static let defaultSyncOverWiFiOnly = true
     static let defaultAppIcon = SettingsAppIcon.lumen.rawValue
-    static let defaultLandingPage = DefaultLandingPage.home.rawValue
+    static let defaultLandingPageValue = DefaultLandingPage.home.rawValue
     static let defaultAutoLock = AutoLockOption.system.rawValue
     static let defaultNotificationsEnabled = true
     static let defaultHapticsEnabled = true

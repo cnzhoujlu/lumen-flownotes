@@ -17,7 +17,7 @@ struct AppRootView: View {
     private var lastWorkspaceSectionRaw = AppSection.home.rawValue
 
     @AppStorage(PreferenceKeys.defaultLandingPage)
-    private var defaultLandingPageRaw = PreferenceKeys.defaultLandingPage
+    private var defaultLandingPageRaw = PreferenceKeys.defaultLandingPageValue
 
     @AppStorage(PreferenceKeys.autoLock)
     private var autoLockRaw = PreferenceKeys.defaultAutoLock
