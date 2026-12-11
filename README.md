@@ -371,8 +371,9 @@ Tools/              可复现的图标、Xcode 工程与静态校验脚本
 integrations:
   app_store_connect: "Lumen CI"
 
-vars:
-  REPOSITORY_URL: "https://github.com/cnzhoujlu/lumen-flownotes.git"
+environment:
+  vars:
+    REPOSITORY_URL: "https://github.com/cnzhoujlu/lumen-flownotes.git"
 ```
 
 工程 Team ID 为 `U5PY3KBVFZ`，Bundle ID 为 `com.cnzhou.lumenotes`。
