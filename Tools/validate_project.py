@@ -163,7 +163,10 @@ def check_codemagic() -> None:
         "https://github.com/cnzhoujlu/lumen-flownotes.git" in text,
         "Repository URL missing",
     )
-    check('app_store_connect: "Lumen CI"' in text, "App Store Connect integration missing")
+    check(
+        'app_store_connect: "Lumen Flownotes CI"' in text,
+        "App Store Connect integration missing",
+    )
     check("com.cnzhou.lumenotes" in text, "Codemagic bundle id missing")
     check("xcode-project use-profiles" in text, "Profile setup missing")
     check("xcode-project build-ipa" in text, "IPA build missing")

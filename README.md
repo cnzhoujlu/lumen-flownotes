@@ -369,7 +369,7 @@ Tools/              可复现的图标、Xcode 工程与静态校验脚本
 
 ```yaml
 integrations:
-  app_store_connect: "Lumen CI"
+  app_store_connect: "Lumen Flownotes CI"
 
 environment:
   vars:
@@ -381,7 +381,7 @@ environment:
 前置条件：
 
 - App Store Connect 中已创建 Bundle ID 为 `com.cnzhou.lumenotes` 的 App 记录
-- Codemagic 的 `Lumen CI` Apple Developer Portal 集成可用
+- Codemagic 的 `Lumen Flownotes CI` Apple Developer Portal 集成可用
 - Codemagic Code signing identities 中已有匹配的 App Store 分发证书与描述文件
 - App Store Connect 协议已签署，API Key 权限为 App Manager
 
@@ -390,7 +390,7 @@ environment:
 1. `xcode-project use-profiles`
 2. 用 Unix 时间戳写入递增的 `CFBundleVersion`
 3. 归档并导出 IPA
-4. 通过 `Lumen CI` 集成上传 TestFlight
+4. 通过 `Lumen Flownotes CI` 集成上传 TestFlight
 
 ## 验证边界
 
