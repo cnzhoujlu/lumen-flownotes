@@ -1,0 +1,435 @@
+import SwiftUI
+
+private enum WritingPresentation {
+    case writing
+    case review
+}
+
+struct WritingView: View {
+    @StateObject private var workspace: WritingWorkspace
+    let isWindowScene: Bool
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismissWindow) private var dismissWindow
+    @EnvironmentObject private var sessionState: SessionState
+
+    @AppStorage(PreferenceKeys.toolbarPosition)
+    private var toolbarPositionRaw = PreferenceKeys.defaultToolbarPosition
+    @AppStorage(PreferenceKeys.reviewLayerDefaultVisible)
+    private var reviewLayerDefaultVisible = PreferenceKeys.defaultReviewLayerVisible
+    @AppStorage(PreferenceKeys.doubleTapCanvasAction)
+    private var doubleTapCanvasActionRaw = PreferenceKeys.defaultDoubleTapCanvasAction
+    @AppStorage(PreferenceKeys.pencilDoubleTapAction)
+    private var pencilDoubleTapActionRaw = PreferenceKeys.defaultPencilDoubleTapAction
+    @AppStorage(PreferenceKeys.classFlowMarkerShortcut)
+    private var classFlowMarkerShortcutRaw = PreferenceKeys.defaultClassFlowMarkerShortcut
+    @AppStorage(PreferenceKeys.classFlowDefaultMarker)
+    private var classFlowDefaultMarkerRaw = PreferenceKeys.defaultClassFlowDefaultMarker
+    @AppStorage(PreferenceKeys.palmRejectionEnabled)
+    private var palmRejectionEnabled = PreferenceKeys.defaultPalmRejectionEnabled
+
+    @State private var presentation: WritingPresentation = .writing
+    @State private var isAssetLibraryPresented = false
+    @State private var alertMessage: String?
+
+    init(
+        documents: [WritingDocument],
+        preferredDocumentID: String? = nil,
+        preferredPage: Int? = nil,
+        isWindowScene: Bool = false
+    ) {
+        _workspace = StateObject(
+            wrappedValue: WritingWorkspace(
+                documents: documents,
+                preferredDocumentID: preferredDocumentID,
+                initialPage: preferredPage
+            )
+        )
+        self.isWindowScene = isWindowScene
+    }
+
+    var body: some View {
+        Group {
+            switch presentation {
+            case .writing:
+                writingContent
+            case .review:
+                reviewContent
+            }
+        }
+        .sheet(isPresented: $sessionState.isEndSheetPresented) {
+            ClassFlowEndSheet(
+                summary: sessionState.endSummary,
+                onReview: {
+                    sessionState.finishSession()
+                    presentation = .review
+                },
+                onContinue: {
+                    sessionState.continueActive()
+                },
+                onDone: {
+                    sessionState.finishAndClose()
+                    closeWriting()
+                }
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .interactiveDismissDisabled()
+        }
+        .onAppear {
+            applyWritingPreferences()
+        }
+        .onChange(of: toolbarPositionRaw) { _, _ in
+            applyToolbarPosition()
+        }
+        .onChange(of: reviewLayerDefaultVisible) { _, newValue in
+            sessionState.layerVisibility.reviewInk = newValue
+        }
+        .onDisappear {
+            sessionState.isActivePopoverPresented = false
+            sessionState.isLayerPanelPresented = false
+            if sessionState.phase == .active {
+                sessionState.pause()
+            }
+        }
+    }
+
+    private var toolbarPosition: ToolbarPositionPreference {
+        ToolbarPositionPreference(rawValue: toolbarPositionRaw) ?? .bottom
+    }
+
+    private var doubleTapCanvasAction: DoubleTapCanvasAction {
+        DoubleTapCanvasAction(rawValue: doubleTapCanvasActionRaw) ?? .none
+    }
+
+    private var pencilDoubleTapAction: PencilDoubleTapAction {
+        PencilDoubleTapAction(rawValue: pencilDoubleTapActionRaw) ?? .none
+    }
+
+    private var classFlowMarkerShortcut: ClassFlowMarkerShortcut {
+        ClassFlowMarkerShortcut(rawValue: classFlowMarkerShortcutRaw) ?? .pencilDoubleTap
+    }
+
+    private var classFlowDefaultMarker: ManualMarkerKind {
+        ManualMarkerKind(rawValue: classFlowDefaultMarkerRaw) ?? .focus
+    }
+
+    private func applyWritingPreferences() {
+        applyToolbarPosition()
+        sessionState.layerVisibility.reviewInk = reviewLayerDefaultVisible
+    }
+
+    private func applyToolbarPosition() {
+        switch toolbarPosition {
+        case .bottom:
+            workspace.state.toolbarEdge = .bottom
+            workspace.state.toolbarFraction = 0.5
+        case .side:
+            workspace.state.toolbarEdge = .right
+            workspace.state.toolbarFraction = 0.5
+        case .free:
+            break
+        }
+    }
+
+    private func handleCanvasDoubleTap() {
+        if sessionState.isLiveSession, classFlowMarkerShortcut == .canvasDoubleTap {
+            applyClassFlowDefaultMarker()
+            return
+        }
+
+        switch doubleTapCanvasAction {
+        case .none:
+            break
+        case .markerMenu:
+            openMarkerMenu()
+        case .undo:
+            workspace.undo()
+            LumenHaptics.impact(.light)
+        }
+    }
+
+    private func handlePencilDoubleTap() {
+        if sessionState.isLiveSession, classFlowMarkerShortcut == .pencilDoubleTap {
+            applyClassFlowDefaultMarker()
+            return
+        }
+
+        switch pencilDoubleTapAction {
+        case .none:
+            break
+        case .toggleEraser:
+            if workspace.state.activeTool == .eraser {
+                workspace.state.selectTool(.pen)
+            } else {
+                workspace.state.selectTool(.eraser)
+            }
+            LumenHaptics.impact(.light)
+        case .markFocus:
+            if sessionState.isLiveSession {
+                sessionState.mark(.focus)
+                LumenHaptics.classFlowImpact()
+            }
+        case .markerMenu:
+            openMarkerMenu()
+        }
+    }
+
+    private func handleEdgeSwipe() {
+        guard sessionState.isLiveSession,
+              classFlowMarkerShortcut == .screenEdgeSwipe
+        else { return }
+
+        openMarkerMenu()
+    }
+
+    private func applyClassFlowDefaultMarker() {
+        guard sessionState.isLiveSession else { return }
+        sessionState.mark(classFlowDefaultMarker)
+        LumenHaptics.classFlowImpact()
+    }
+
+    private func openMarkerMenu() {
+        guard sessionState.isLiveSession else {
+            alertMessage = "当前没有正在进行的 ClassFlow。"
+            return
+        }
+
+        sessionState.isLayerPanelPresented = false
+        sessionState.isActivePopoverPresented = true
+        LumenHaptics.classFlowImpact()
+    }
+
+    private var writingContent: some View {
+        ZStack(alignment: .topTrailing) {
+            VStack(spacing: 0) {
+                WritingTopBar(
+                    workspace: workspace,
+                    state: workspace.state,
+                    onBack: closeWriting
+                )
+
+                GeometryReader { proxy in
+                    ZStack(alignment: .topLeading) {
+                        Color.white
+
+                        MockPaperCanvas(
+                            state: workspace.state,
+                            engine: workspace.engine,
+                            palmRejectionEnabled: palmRejectionEnabled,
+                            onDoubleTap: handleCanvasDoubleTap,
+                            onPencilDoubleTap: handlePencilDoubleTap,
+                            onEdgeSwipe: handleEdgeSwipe
+                        )
+
+                        WritingReviewInkLayer(
+                            state: workspace.state,
+                            store: sessionState.reviewInkStore,
+                            documentID: workspace.activeDocument.id,
+                            visible: sessionState.layerVisibility.reviewInk
+                        )
+
+                        CanvasObjectLayer(
+                            state: workspace.state,
+                            workspace: workspace,
+                            canvasSize: proxy.size,
+                            accent: workspace.activeDocument.color
+                        )
+
+                        ContextStyleBar(
+                            state: workspace.state,
+                            canvasSize: proxy.size
+                        )
+
+                        FloatingToolbar(
+                            state: workspace.state,
+                            accent: workspace.activeDocument.color,
+                            canvasSize: proxy.size,
+                            safeArea: proxy.safeAreaInsets,
+                            onOpenAssets: {
+                                isAssetLibraryPresented = true
+                            },
+                            onMoreTool: { tool in
+                                handleMoreTool(tool, canvasSize: proxy.size)
+                            }
+                        )
+
+                        if isAssetLibraryPresented {
+                            assetLibraryOverlay(size: proxy.size)
+                        }
+                    }
+                    .coordinateSpace(name: "writingSpace")
+                    .dropDestination(for: AssetItem.self) { items, location in
+                        guard let item = items.first else { return false }
+                        workspace.state.addAsset(item, at: location)
+                        workspace.state.selectTool(.image)
+                        isAssetLibraryPresented = false
+                        workspace.commitSnapshot()
+                        return true
+                    }
+                }
+            }
+            .background(Color.white)
+            .ignoresSafeArea(edges: .bottom)
+
+            if sessionState.isActivePopoverPresented {
+                activePopoverOverlay
+            }
+
+            if sessionState.isLayerPanelPresented {
+                layerPanelOverlay
+            }
+        }
+        .onChange(of: workspace.activeTabID) { _, _ in
+            isAssetLibraryPresented = false
+            sessionState.isLayerPanelPresented = false
+            if workspace.state.activeTool == .assets {
+                workspace.state.selectTool(.pen)
+            }
+        }
+        .alert(
+            "提示",
+            isPresented: Binding(
+                get: { alertMessage != nil },
+                set: { presented in
+                    if !presented {
+                        alertMessage = nil
+                    }
+                }
+            )
+        ) {
+            Button("好", role: .cancel) {
+                alertMessage = nil
+            }
+        } message: {
+            Text(alertMessage ?? "")
+        }
+    }
+
+    @ViewBuilder
+    private var reviewContent: some View {
+        if let reviewSession = sessionState.reviewSession {
+            ClassFlowReviewView(
+                session: reviewSession,
+                onClose: {
+                    sessionState.closeReview()
+                    presentation = .writing
+                },
+                onContinue: { event in
+                    workspace.setPage(event.page)
+                    sessionState.continueFromReview()
+                    presentation = .writing
+                }
+            )
+        } else {
+            writingContent
+        }
+    }
+
+    private var activePopoverOverlay: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.clear
+                .contentShape(Rectangle())
+                .ignoresSafeArea()
+                .onTapGesture {
+                    sessionState.isActivePopoverPresented = false
+                }
+
+            ClassFlowActivePopover()
+                .padding(.top, 64)
+                .padding(.trailing, 14)
+        }
+    }
+
+    private var layerPanelOverlay: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.clear
+                .contentShape(Rectangle())
+                .ignoresSafeArea()
+                .onTapGesture {
+                    sessionState.isLayerPanelPresented = false
+                }
+
+            ClassFlowLayerPanel(mode: .writing)
+                .padding(.top, 64)
+                .padding(.trailing, 14)
+        }
+    }
+
+    private func closeWriting() {
+        if isWindowScene {
+            dismissWindow()
+        } else {
+            dismiss()
+        }
+    }
+
+    private func assetLibraryOverlay(size: CGSize) -> some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+
+            AssetLibraryPanel(
+                onInsert: { item in
+                    workspace.state.addAsset(
+                        item,
+                        at: CGPoint(x: size.width / 2, y: size.height / 2)
+                    )
+                    workspace.state.selectTool(.image)
+                    isAssetLibraryPresented = false
+                    workspace.commitSnapshot()
+                },
+                onClose: {
+                    isAssetLibraryPresented = false
+                    workspace.state.selectTool(.pen)
+                }
+            )
+            .frame(height: min(520, max(280, size.height * 0.55)))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.14), lineWidth: 1)
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
+        }
+        .background(Color.clear)
+    }
+
+    private func handleMoreTool(_ tool: MoreTool, canvasSize: CGSize) {
+        switch tool {
+        case .laser:
+            workspace.state.isLaserActive.toggle()
+        case .stickyNote:
+            workspace.state.addStickyNote(
+                at: CGPoint(
+                    x: max(180, canvasSize.width / 2),
+                    y: max(140, canvasSize.height * 0.35)
+                )
+            )
+            workspace.state.selectTool(.text)
+            workspace.commitSnapshot()
+        case .pageManager:
+            alertMessage = "页面管理为 Mock：当前 P \(workspace.state.currentPage) / \(workspace.state.pageCount)。"
+        case .background:
+            alertMessage = "书写页固定使用纯白 Mock 纸张，以保证 PencilKit 书写帧率。"
+        case .timer:
+            alertMessage = "计时器功能将在后续阶段接入。"
+        }
+    }
+}
+
+private struct WritingReviewInkLayer: View {
+    @ObservedObject var state: DrawingState
+    @ObservedObject var store: ReviewInkStore
+    let documentID: String
+    let visible: Bool
+
+    var body: some View {
+        ReviewInkSnapshotOverlay(
+            store: store,
+            documentID: documentID,
+            page: state.currentPage,
+            visible: visible
+        )
+    }
+}

@@ -1,0 +1,248 @@
+import Foundation
+import SwiftUI
+import UIKit
+
+struct WritingTopBar: View {
+    @ObservedObject var workspace: WritingWorkspace
+    let state: DrawingState
+    let onBack: () -> Void
+
+    @Environment(\.openWindow) private var openWindow
+    @EnvironmentObject private var sessionState: SessionState
+
+    @State private var isRenaming = false
+    @State private var draftTitle = ""
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button(action: onBack) {
+                Image(systemName: "chevron.backward")
+                    .font(.system(size: 17, weight: .semibold))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("返回")
+            .accessibilityLabel("返回")
+
+            WritingTabStrip(workspace: workspace)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
+
+            ClassFlowIndicator(state: state)
+
+            pageBadge
+
+            HStack(spacing: 2) {
+                Button {
+                    workspace.undo()
+                } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .disabled(!workspace.canUndo)
+                .opacity(workspace.canUndo ? 1 : 0.3)
+                .help("撤销")
+                .accessibilityLabel("撤销")
+
+                Button {
+                    workspace.redo()
+                } label: {
+                    Image(systemName: "arrow.uturn.forward")
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .disabled(!workspace.canRedo)
+                .opacity(workspace.canRedo ? 1 : 0.3)
+                .help("重做")
+                .accessibilityLabel("重做")
+            }
+            .font(.system(size: 15, weight: .medium))
+
+            moreMenu
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 54)
+        .background {
+            Color(uiColor: .secondarySystemGroupedBackground)
+                .ignoresSafeArea(edges: .top)
+        }
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(Color(uiColor: .separator).opacity(0.5))
+                .frame(height: 0.5)
+        }
+        .alert("重命名标签", isPresented: $isRenaming) {
+            TextField("标签名称", text: $draftTitle)
+            Button("取消", role: .cancel) {}
+            Button("重命名") {
+                workspace.renameActive(to: draftTitle)
+            }
+        } message: {
+            Text("仅修改当前内存中的标签名称。")
+        }
+    }
+
+    private var pageBadge: some View {
+        WritingPageBadge(state: state)
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            Button {
+                draftTitle = workspace.activeDocument.title
+                isRenaming = true
+            } label: {
+                Label("重命名", systemImage: "pencil")
+            }
+
+            Button {
+                workspace.duplicateActiveTab()
+            } label: {
+                Label("拷贝副本", systemImage: "plus.square.on.square")
+            }
+
+            ShareLink(item: workspace.exportText) {
+                Label("分享导出", systemImage: "square.and.arrow.up")
+            }
+
+            Button {
+                openWindow(
+                    id: "writing",
+                    value: WritingWindowPayload(document: workspace.activeDocument)
+                )
+            } label: {
+                Label("在分屏中打开", systemImage: "rectangle.split.2x1")
+            }
+
+            Divider()
+
+            Button {
+                sessionState.isActivePopoverPresented = false
+                sessionState.isLayerPanelPresented = true
+            } label: {
+                Label("图层管理", systemImage: "square.3.layers.3d")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 16, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .help("更多")
+        .accessibilityLabel("更多")
+    }
+}
+
+private struct WritingPageBadge: View {
+    @ObservedObject var state: DrawingState
+
+    var body: some View {
+        Text("P \(state.currentPage) / \(state.pageCount)")
+            .font(.system(size: 12, weight: .medium, design: .monospaced))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(minWidth: 58)
+            .accessibilityLabel("第 \(state.currentPage) 页，共 \(state.pageCount) 页")
+    }
+}
+
+private struct WritingTabStrip: View {
+    @ObservedObject var workspace: WritingWorkspace
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 7) {
+                ForEach(workspace.tabs) { tab in
+                    WritingTabChip(
+                        tab: tab,
+                        isSelected: tab.id == workspace.activeTabID,
+                        onSelect: {
+                            workspace.switchToTab(tab.id)
+                        }
+                    )
+                }
+            }
+            .padding(.vertical, 7)
+        }
+        .scrollClipDisabled()
+        .scrollIndicators(.hidden)
+    }
+}
+
+private struct WritingTabChip: View {
+    let tab: WritingTab
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Capsule()
+                .fill(tab.document.color)
+                .frame(width: 3, height: 21)
+
+            Image(systemName: tab.document.symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(tab.document.color)
+
+            Text(tab.document.title)
+                .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .frame(maxWidth: 170, alignment: .leading)
+        }
+        .padding(.horizontal, 11)
+        .frame(height: 36)
+        .background {
+            Capsule()
+                .fill(
+                    isSelected
+                        ? tab.document.color.opacity(0.13)
+                        : Color.primary.opacity(0.035)
+                )
+        }
+        .overlay {
+            Capsule()
+                .strokeBorder(
+                    isSelected
+                        ? tab.document.color.opacity(0.34)
+                        : Color.primary.opacity(0.06),
+                    lineWidth: 1
+                )
+        }
+        .contentShape(Capsule())
+        .onTapGesture(perform: onSelect)
+        .onDrag {
+            makeDragProvider()
+        } preview: {
+            HStack(spacing: 7) {
+                Capsule()
+                    .fill(tab.document.color)
+                    .frame(width: 3, height: 20)
+
+                Text(tab.document.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .padding(.horizontal, 10)
+                    .frame(height: 34)
+                    .background(
+                        Color(uiColor: .secondarySystemGroupedBackground),
+                        in: Capsule()
+                    )
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(tab.document.title)
+        .accessibilityValue(isSelected ? "已选中" : "")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func makeDragProvider() -> NSItemProvider {
+        let provider = NSItemProvider(object: tab.document.id as NSString)
+        let activity = WritingActivity.make(document: tab.document)
+        provider.registerObject(activity, visibility: .all)
+        return provider
+    }
+}

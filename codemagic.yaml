@@ -1,0 +1,59 @@
+# Lumen Notes — manual TestFlight workflow.
+#
+# Repository URL intentionally left blank:
+#   REPOSITORY_URL: "YOUR_REPOSITORY_URL"
+#
+# Replace YOUR_APP_STORE_CONNECT_INTEGRATION with the existing
+# App Store Connect integration name configured in Codemagic.
+#
+# This workflow has no `triggering` block, so it only runs when started
+# manually from the Codemagic UI. No GitHub Actions workflow is included.
+
+workflows:
+  ios-testflight:
+    name: Lumen Notes · TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    integrations:
+      app_store_connect: YOUR_APP_STORE_CONNECT_INTEGRATION
+
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.cnzhou.lumenotes
+      vars:
+        REPOSITORY_URL: "YOUR_REPOSITORY_URL"
+        BUNDLE_ID: "com.cnzhou.lumenotes"
+        XCODE_PROJECT: "LumenNotes.xcodeproj"
+        XCODE_SCHEME: "LumenNotes"
+
+    scripts:
+      - name: Set up code signing settings
+        script: |
+          xcode-project use-profiles
+
+      - name: Set build number
+        script: |
+          cd "$CM_BUILD_DIR"
+          # Monotonic numeric build number. The marketing version is 1.0.0.
+          agvtool new-version -all "$(date +%s)"
+
+      - name: Build IPA for distribution
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
