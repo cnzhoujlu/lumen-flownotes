@@ -74,7 +74,6 @@ actor CloudAuthAPI: AuthAPI {
         return AuthLoginResult(
             session: makeSession(
                 user: user,
-                tokens: tokens,
                 provider: .phone,
                 fallbackPhone: phone,
                 isNewUser: !pendingIsUser
@@ -114,7 +113,7 @@ actor CloudAuthAPI: AuthAPI {
         let name = user.name ?? provider.providerProfile?.name ?? displayName
         return AuthLoginResult(
             session: AuthSession(
-                userID: tokens.sub ?? user.sub ?? provider.providerProfile?.sub ?? "apple-user",
+                userID: user.sub ?? provider.providerProfile?.sub ?? "apple-user",
                 phone: Self.normalizedPhone(user.phoneNumber ?? ""),
                 provider: .apple,
                 displayName: name,
@@ -151,13 +150,12 @@ actor CloudAuthAPI: AuthAPI {
 
     private func makeSession(
         user: CloudUserDTO,
-        tokens: AuthTokens,
         provider: AuthProvider,
         fallbackPhone: String,
         isNewUser: Bool
     ) -> AuthSession {
         AuthSession(
-            userID: tokens.sub ?? user.sub ?? fallbackPhone,
+            userID: user.sub ?? fallbackPhone,
             phone: Self.normalizedPhone(user.phoneNumber ?? fallbackPhone),
             provider: provider,
             displayName: user.name,
