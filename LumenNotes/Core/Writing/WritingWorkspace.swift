@@ -67,11 +67,11 @@ final class WritingWorkspace: ObservableObject {
         )
 
         tabs = initialTabs
-        tabs[preferredIndex].currentPage = activePage
         activeTabID = activeTab.id
         state = DrawingState()
         engine = CanvasEngine()
 
+        tabs[preferredIndex].currentPage = activePage
         state.currentPage = activePage
         state.pageCount = activeTab.document.pageCount
         state.objects = activeTab.objects
