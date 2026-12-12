@@ -185,15 +185,58 @@ struct FloatingToolbar: View {
         }
     }
 
-    private var displayedCenter: CGPoint {
-        let halfWidth = mainSize.width / 2
-        let halfHeight = mainSize.height / 2
-        let x = restingCenter.x + dragTranslation.width
-        let y = restingCenter.y + dragTranslation.height
+    private var panelInfo: (tool: WritingTool, size: CGSize)? {
+        guard let tool = state.expandedTool,
+              let size = panelSize(for: tool)
+        else { return nil }
+        return (tool, size)
+    }
+
+    private var assemblySize: CGSize {
+        guard let panel = panelInfo?.size else { return mainSize }
+        if resolvedEdge.isHorizontal {
+            return CGSize(
+                width: max(mainSize.width, panel.width),
+                height: mainSize.height + panel.height
+            )
+        }
+        return CGSize(
+            width: mainSize.width + panel.width,
+            height: max(mainSize.height, panel.height)
+        )
+    }
+
+    private var assemblyRestingCenter: CGPoint {
+        guard let panel = panelInfo?.size else { return restingCenter }
+
+        switch resolvedEdge {
+        case .top:
+            return CGPoint(x: restingCenter.x, y: restingCenter.y + panel.height / 2)
+        case .bottom:
+            return CGPoint(x: restingCenter.x, y: restingCenter.y - panel.height / 2)
+        case .left:
+            return CGPoint(x: restingCenter.x + panel.width / 2, y: restingCenter.y)
+        case .right:
+            return CGPoint(x: restingCenter.x - panel.width / 2, y: restingCenter.y)
+        }
+    }
+
+    private var displayedAssemblyCenter: CGPoint {
+        let halfWidth = assemblySize.width / 2
+        let halfHeight = assemblySize.height / 2
+        let x = assemblyRestingCenter.x + dragTranslation.width
+        let y = assemblyRestingCenter.y + dragTranslation.height
 
         return CGPoint(
             x: min(max(x, halfWidth + 4), max(halfWidth + 4, canvasSize.width - halfWidth - 4)),
             y: min(max(y, halfHeight + 4), max(halfHeight + 4, canvasSize.height - halfHeight - 4))
+        )
+    }
+
+    private var displayedMainCenter: CGPoint {
+        CGPoint(
+            x: displayedAssemblyCenter.x + (restingCenter.x - assemblyRestingCenter.x),
+            y: displayedAssemblyCenter.y + (restingCenter.y - assemblyRestingCenter.y)
         )
     }
 
@@ -211,8 +254,8 @@ struct FloatingToolbar: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if !state.isWriting {
-                mainCapsule
-                    .position(displayedCenter)
+                toolbarAssembly
+                    .position(displayedAssemblyCenter)
                     .simultaneousGesture(
                         dragGesture,
                         including: toolbarDraggable ? .all : .none
@@ -222,10 +265,8 @@ struct FloatingToolbar: View {
 
                 if toolbarDraggable {
                     toolbarGrip
-                        .position(displayedCenter)
+                        .position(displayedMainCenter)
                 }
-
-                panel
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
@@ -235,6 +276,40 @@ struct FloatingToolbar: View {
             value: state.expandedTool
         )
         .allowsHitTesting(!state.isWriting)
+    }
+
+    private var toolbarAssembly: some View {
+        Group {
+            if panelInfo != nil {
+                if resolvedEdge.isHorizontal {
+                    if resolvedEdge == .top {
+                        VStack(spacing: 0) {
+                            mainCapsule
+                            panel
+                        }
+                    } else {
+                        VStack(spacing: 0) {
+                            panel
+                            mainCapsule
+                        }
+                    }
+                } else {
+                    if resolvedEdge == .left {
+                        HStack(spacing: 0) {
+                            mainCapsule
+                            panel
+                        }
+                    } else {
+                        HStack(spacing: 0) {
+                            panel
+                            mainCapsule
+                        }
+                    }
+                }
+            } else {
+                mainCapsule
+            }
+        }
     }
 
     private var mainCapsule: some View {
@@ -315,7 +390,6 @@ struct FloatingToolbar: View {
                 onMoreTool: onMoreTool
             )
             .frame(width: size.width, height: size.height)
-            .position(panelCenter(for: tool, size: size))
             .transition(
                 .asymmetric(
                     insertion: .move(edge: panelEdge).combined(with: .opacity),
@@ -419,34 +493,6 @@ struct FloatingToolbar: View {
             )
         }
         return size
-    }
-
-    private func panelCenter(for tool: WritingTool, size: CGSize) -> CGPoint {
-        let margin: CGFloat = 0
-        let center = restingCenter
-
-        var x = center.x
-        var y = center.y
-
-        switch resolvedEdge {
-        case .top:
-            y = center.y + mainSize.height / 2 + size.height / 2 + margin
-        case .bottom:
-            y = center.y - mainSize.height / 2 - size.height / 2 - margin
-        case .left:
-            x = center.x + mainSize.width / 2 + size.width / 2 + margin
-        case .right:
-            x = center.x - mainSize.width / 2 - size.width / 2 - margin
-        }
-
-        let halfWidth = size.width / 2
-        let halfHeight = size.height / 2
-        x = min(max(x, halfWidth + 12), max(halfWidth + 12, canvasSize.width - halfWidth - 12))
-        y = min(
-            max(y, halfHeight + safeArea.top + 12),
-            max(halfHeight + safeArea.top + 12, canvasSize.height - halfHeight - safeArea.bottom - 12)
-        )
-        return CGPoint(x: x, y: y)
     }
 
     private func snapToolbar(to center: CGPoint) {
