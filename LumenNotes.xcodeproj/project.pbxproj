@@ -46,6 +46,7 @@
 		56C6FAAB629981C103092D0B /* SettingsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE39B0DD0A2CB63423D7173E /* SettingsModels.swift */; };
 		53DAABDD13EF87785B91661F /* ToastCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4CB93B04B5C11AA997DBB1C /* ToastCenter.swift */; };
 		39AB4464380EC62257AF94B2 /* CanvasEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D6BD0B7799ED0593B891A2 /* CanvasEngine.swift */; };
+		820008293226EA0B61C04831 /* CanvasViewport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6730AF03CCA83021DF810D94 /* CanvasViewport.swift */; };
 		3F018D58CA41D467E77E42BE /* DrawingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C56D504FD95374DA65C978 /* DrawingState.swift */; };
 		13A8CD75AE488B5F4666F6F3 /* EditorHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DCB836085DD62D22F8F60C4 /* EditorHistory.swift */; };
 		D83A99EA74030A7B0153557C /* MockWritingLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */; };
@@ -156,6 +157,7 @@
 		CE39B0DD0A2CB63423D7173E /* SettingsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "SettingsModels.swift"; sourceTree = "<group>"; };
 		C4CB93B04B5C11AA997DBB1C /* ToastCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "ToastCenter.swift"; sourceTree = "<group>"; };
 		40D6BD0B7799ED0593B891A2 /* CanvasEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "CanvasEngine.swift"; sourceTree = "<group>"; };
+		6730AF03CCA83021DF810D94 /* CanvasViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "CanvasViewport.swift"; sourceTree = "<group>"; };
 		D3C56D504FD95374DA65C978 /* DrawingState.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "DrawingState.swift"; sourceTree = "<group>"; };
 		1DCB836085DD62D22F8F60C4 /* EditorHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "EditorHistory.swift"; sourceTree = "<group>"; };
 		3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "MockWritingLibrary.swift"; sourceTree = "<group>"; };
@@ -388,6 +390,7 @@
 			isa = PBXGroup;
 			children = (
 				40D6BD0B7799ED0593B891A2 /* CanvasEngine.swift */,
+				6730AF03CCA83021DF810D94 /* CanvasViewport.swift */,
 				D3C56D504FD95374DA65C978 /* DrawingState.swift */,
 				1DCB836085DD62D22F8F60C4 /* EditorHistory.swift */,
 				3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */,
@@ -778,6 +781,7 @@
 				56C6FAAB629981C103092D0B /* SettingsModels.swift in Sources */,
 				53DAABDD13EF87785B91661F /* ToastCenter.swift in Sources */,
 				39AB4464380EC62257AF94B2 /* CanvasEngine.swift in Sources */,
+				820008293226EA0B61C04831 /* CanvasViewport.swift in Sources */,
 				3F018D58CA41D467E77E42BE /* DrawingState.swift in Sources */,
 				13A8CD75AE488B5F4666F6F3 /* EditorHistory.swift in Sources */,
 				D83A99EA74030A7B0153557C /* MockWritingLibrary.swift in Sources */,

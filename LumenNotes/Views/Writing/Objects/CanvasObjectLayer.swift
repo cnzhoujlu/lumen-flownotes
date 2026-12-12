@@ -5,6 +5,7 @@ struct CanvasObjectLayer: View {
     @ObservedObject var workspace: WritingWorkspace
     let canvasSize: CGSize
     let accent: Color
+    @ObservedObject var viewport: CanvasViewport
 
     @State private var shapeStart: CGPoint?
     @State private var shapeDraft: CGRect?
@@ -79,12 +80,15 @@ struct CanvasObjectLayer: View {
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height)
+        .scaleEffect(viewport.scale, anchor: .topLeading)
+        .offset(viewport.offset)
+        .allowsHitTesting(!viewport.isTransformed)
     }
 
     private var shapeCreationGesture: some Gesture {
         DragGesture(minimumDistance: 4)
             .onChanged { value in
-                guard state.activeTool == .shapes else { return }
+                guard state.activeTool == .shapes, !viewport.isTransformed else { return }
 
                 if shapeStart == nil {
                     let hit = state.objects.reversed().contains {
@@ -108,6 +112,7 @@ struct CanvasObjectLayer: View {
                     shapeDraft = nil
                 }
                 guard state.activeTool == .shapes,
+                      !viewport.isTransformed,
                       let draft = shapeDraft,
                       draft.width > 12,
                       draft.height > 12

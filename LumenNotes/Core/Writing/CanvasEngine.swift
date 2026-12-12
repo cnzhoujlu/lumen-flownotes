@@ -41,6 +41,12 @@ final class CanvasEngine {
         canvasView?.drawing ?? pendingDrawing
     }
 
+    func resetViewport() {
+        guard let canvasView else { return }
+        canvasView.setZoomScale(1, animated: false)
+        canvasView.contentOffset = .zero
+    }
+
     func applyTool(_ state: DrawingState) {
         guard let canvasView else { return }
 

@@ -31,6 +31,7 @@ struct WritingView: View {
     @State private var presentation: WritingPresentation = .writing
     @State private var isAssetLibraryPresented = false
     @State private var alertMessage: String?
+    @StateObject private var canvasViewport = CanvasViewport()
 
     init(
         documents: [WritingDocument],
@@ -216,6 +217,7 @@ struct WritingView: View {
                         MockPaperCanvas(
                             state: workspace.state,
                             engine: workspace.engine,
+                            viewport: canvasViewport,
                             palmRejectionEnabled: palmRejectionEnabled,
                             onDoubleTap: handleCanvasDoubleTap,
                             onPencilDoubleTap: handlePencilDoubleTap,
@@ -226,20 +228,24 @@ struct WritingView: View {
                             state: workspace.state,
                             store: sessionState.reviewInkStore,
                             documentID: workspace.activeDocument.id,
-                            visible: sessionState.layerVisibility.reviewInk
+                            visible: sessionState.layerVisibility.reviewInk,
+                            viewport: canvasViewport
                         )
 
                         CanvasObjectLayer(
                             state: workspace.state,
                             workspace: workspace,
                             canvasSize: proxy.size,
-                            accent: workspace.activeDocument.color
+                            accent: workspace.activeDocument.color,
+                            viewport: canvasViewport
                         )
 
                         ContextStyleBar(
                             state: workspace.state,
                             canvasSize: proxy.size
                         )
+                        .opacity(canvasViewport.isTransformed ? 0 : 1)
+                        .allowsHitTesting(!canvasViewport.isTransformed)
 
                         FloatingToolbar(
                             state: workspace.state,
@@ -296,9 +302,15 @@ struct WritingView: View {
         .onChange(of: workspace.activeTabID) { _, _ in
             isAssetLibraryPresented = false
             sessionState.isLayerPanelPresented = false
+            canvasViewport.reset()
+            workspace.engine.resetViewport()
             if workspace.state.activeTool == .assets {
                 workspace.state.selectTool(.pen)
             }
+        }
+        .onChange(of: workspace.state.currentPage) { _, _ in
+            canvasViewport.reset()
+            workspace.engine.resetViewport()
         }
         .alert(
             "提示",
@@ -434,6 +446,7 @@ private struct WritingReviewInkLayer: View {
     @ObservedObject var store: ReviewInkStore
     let documentID: String
     let visible: Bool
+    @ObservedObject var viewport: CanvasViewport
 
     var body: some View {
         ReviewInkSnapshotOverlay(
@@ -442,5 +455,8 @@ private struct WritingReviewInkLayer: View {
             page: state.currentPage,
             visible: visible
         )
+        .scaleEffect(viewport.scale, anchor: .topLeading)
+        .offset(viewport.offset)
+        .allowsHitTesting(false)
     }
 }

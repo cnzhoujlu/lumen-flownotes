@@ -5,6 +5,7 @@ import UIKit
 struct MockPaperCanvas: UIViewRepresentable {
     @ObservedObject var state: DrawingState
     let engine: CanvasEngine
+    let viewport: CanvasViewport
     let palmRejectionEnabled: Bool
     let onDoubleTap: () -> Void
     let onPencilDoubleTap: () -> Void
@@ -18,7 +19,10 @@ struct MockPaperCanvas: UIViewRepresentable {
         canvasView.alwaysBounceHorizontal = false
         canvasView.delegate = context.coordinator
         canvasView.overrideUserInterfaceStyle = .light
-        canvasView.minimumZoomScale = 1
+        canvasView.minimumZoomScale = 0.5
+        canvasView.maximumZoomScale = 4
+        canvasView.bouncesZoom = true
+        canvasView.panGestureRecognizer.minimumNumberOfTouches = 2
 
         applyDrawingPreferences(to: canvasView)
 
@@ -52,6 +56,7 @@ struct MockPaperCanvas: UIViewRepresentable {
 
         engine.attach(canvasView)
         engine.applyTool(state)
+        viewport.update(scale: canvasView.zoomScale, contentOffset: canvasView.contentOffset)
         return canvasView
     }
 
@@ -71,9 +76,10 @@ struct MockPaperCanvas: UIViewRepresentable {
 
     private func applyDrawingPreferences(to canvasView: PKCanvasView) {
         canvasView.drawingPolicy = palmRejectionEnabled ? .pencilOnly : .anyInput
-        canvasView.isScrollEnabled = palmRejectionEnabled
-        canvasView.minimumZoomScale = 1
-        canvasView.maximumZoomScale = palmRejectionEnabled ? 3 : 1
+        canvasView.isScrollEnabled = true
+        canvasView.minimumZoomScale = 0.5
+        canvasView.maximumZoomScale = 4
+        canvasView.bouncesZoom = true
     }
 
     final class Coordinator: NSObject, PKCanvasViewDelegate, UIPencilInteractionDelegate {
@@ -94,6 +100,20 @@ struct MockPaperCanvas: UIViewRepresentable {
             guard !parent.engine.isApplyingDrawing else { return }
             parent.state.isWriting = false
             parent.engine.onStrokeCommitted?()
+        }
+
+        func scrollViewDidZoom(_ scrollView: UIScrollView) {
+            parent.viewport.update(
+                scale: scrollView.zoomScale,
+                contentOffset: scrollView.contentOffset
+            )
+        }
+
+        func scrollViewDidScroll(_ scrollView: UIScrollView) {
+            parent.viewport.update(
+                scale: scrollView.zoomScale,
+                contentOffset: scrollView.contentOffset
+            )
         }
 
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
