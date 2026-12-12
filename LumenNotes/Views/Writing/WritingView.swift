@@ -30,6 +30,7 @@ struct WritingView: View {
 
     @State private var presentation: WritingPresentation = .writing
     @State private var isAssetLibraryPresented = false
+    @State private var isSidebarPresented = false
     @State private var alertMessage: String?
     @StateObject private var canvasViewport = CanvasViewport()
 
@@ -207,7 +208,12 @@ struct WritingView: View {
                 WritingTopBar(
                     workspace: workspace,
                     state: workspace.state,
-                    onBack: closeWriting
+                    onBack: closeWriting,
+                    onOpenSidebar: {
+                        withAnimation(.easeOut(duration: 0.20)) {
+                            isSidebarPresented.toggle()
+                        }
+                    }
                 )
 
                 GeometryReader { proxy in
@@ -276,6 +282,22 @@ struct WritingView: View {
                             .padding(.bottom, 14)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                             .allowsHitTesting(false)
+
+                        if isSidebarPresented {
+                            WritingSidebarView(
+                                workspace: workspace,
+                                state: workspace.state,
+                                onClose: {
+                                    withAnimation(.easeOut(duration: 0.18)) {
+                                        isSidebarPresented = false
+                                    }
+                                }
+                            )
+                            .padding(.top, 12)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .transition(.move(edge: .leading).combined(with: .opacity))
+                            .zIndex(20)
+                        }
                     }
                     .coordinateSpace(name: "writingSpace")
                     .dropDestination(for: AssetItem.self) { items, location in

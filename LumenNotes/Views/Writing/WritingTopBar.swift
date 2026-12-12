@@ -6,6 +6,7 @@ struct WritingTopBar: View {
     @ObservedObject var workspace: WritingWorkspace
     let state: DrawingState
     let onBack: () -> Void
+    let onOpenSidebar: () -> Void
 
     @Environment(\.openWindow) private var openWindow
     @EnvironmentObject private var sessionState: SessionState
@@ -24,6 +25,16 @@ struct WritingTopBar: View {
             .buttonStyle(.plain)
             .help("返回")
             .accessibilityLabel("返回")
+
+            Button(action: onOpenSidebar) {
+                Image(systemName: "sidebar.left")
+                    .font(.system(size: 16, weight: .medium))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("页面与文件")
+            .accessibilityLabel("打开侧边栏")
 
             WritingTabStrip(workspace: workspace)
                 .frame(maxWidth: .infinity, alignment: .leading)

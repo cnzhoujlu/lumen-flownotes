@@ -111,6 +111,7 @@
 		265DAF3DC7E5F1808F3CB03B /* ToolPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DAB7F4AB9613DAD2CF053B /* ToolPanels.swift */; };
 		CEA943275302E05B74E36ED0 /* FloatingToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CFC4AB9151482B2C7C549CE /* FloatingToolbar.swift */; };
 		812BAFF28DD0B1A8C67E6376 /* WritingWindowRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E051AAE4700C1D903F419990 /* WritingWindowRoot.swift */; };
+		ACC661B91F82F438A858D2C2 /* WritingSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8699D341C03F6117E9FBB010 /* WritingSidebarView.swift */; };
 		A9741C6F2C6E9336D1B2D810 /* WritingTopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9036AB5F169F5057ED916A /* WritingTopBar.swift */; };
 		968B277E8A464940C31D4358 /* WritingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A9F0E10D569EDA07795E042 /* WritingView.swift */; };
 
@@ -223,6 +224,7 @@
 		F7DAB7F4AB9613DAD2CF053B /* ToolPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "ToolPanels.swift"; sourceTree = "<group>"; };
 		3CFC4AB9151482B2C7C549CE /* FloatingToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "FloatingToolbar.swift"; sourceTree = "<group>"; };
 		E051AAE4700C1D903F419990 /* WritingWindowRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingWindowRoot.swift"; sourceTree = "<group>"; };
+		8699D341C03F6117E9FBB010 /* WritingSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingSidebarView.swift"; sourceTree = "<group>"; };
 		3F9036AB5F169F5057ED916A /* WritingTopBar.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingTopBar.swift"; sourceTree = "<group>"; };
 		0A9F0E10D569EDA07795E042 /* WritingView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingView.swift"; sourceTree = "<group>"; };
 
@@ -610,6 +612,7 @@
 				89A1316113888BBD94AB9FCF /* Panels */,
 				E46C7C4A9AFAD9C4FE7694B0 /* Toolbar */,
 				45FDEE64C2B1B97146C5742D /* Windows */,
+				8699D341C03F6117E9FBB010 /* WritingSidebarView.swift */,
 				3F9036AB5F169F5057ED916A /* WritingTopBar.swift */,
 				0A9F0E10D569EDA07795E042 /* WritingView.swift */,
 			);
@@ -844,6 +847,7 @@
 				265DAF3DC7E5F1808F3CB03B /* ToolPanels.swift in Sources */,
 				CEA943275302E05B74E36ED0 /* FloatingToolbar.swift in Sources */,
 				812BAFF28DD0B1A8C67E6376 /* WritingWindowRoot.swift in Sources */,
+				ACC661B91F82F438A858D2C2 /* WritingSidebarView.swift in Sources */,
 				A9741C6F2C6E9336D1B2D810 /* WritingTopBar.swift in Sources */,
 				968B277E8A464940C31D4358 /* WritingView.swift in Sources */,
 			);
