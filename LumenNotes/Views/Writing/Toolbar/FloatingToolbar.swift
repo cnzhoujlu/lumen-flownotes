@@ -253,29 +253,24 @@ struct FloatingToolbar: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if !state.isWriting {
-                toolbarAssembly
-                    .position(displayedAssemblyCenter)
-                    .simultaneousGesture(
-                        dragGesture,
-                        including: toolbarDraggable ? .all : .none
-                    )
-                    .opacity(1)
-                    .transition(.opacity)
+            toolbarAssembly
+                .position(displayedAssemblyCenter)
+                .simultaneousGesture(
+                    dragGesture,
+                    including: toolbarDraggable ? .all : .none
+                )
+                .opacity(1)
 
-                if toolbarDraggable {
-                    toolbarGrip
-                        .position(displayedMainCenter)
-                }
+            if toolbarDraggable {
+                toolbarGrip
+                    .position(displayedMainCenter)
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: state.isWriting)
         .animation(
             reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.88),
             value: state.expandedTool
         )
-        .allowsHitTesting(!state.isWriting)
     }
 
     private var toolbarAssembly: some View {

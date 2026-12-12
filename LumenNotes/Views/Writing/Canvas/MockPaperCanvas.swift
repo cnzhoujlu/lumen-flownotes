@@ -92,7 +92,6 @@ struct MockPaperCanvas: UIViewRepresentable {
         func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
             guard !parent.engine.isApplyingDrawing else { return }
             parent.state.isWriting = true
-            parent.state.expandedTool = nil
             parent.state.clearSelection()
         }
 
