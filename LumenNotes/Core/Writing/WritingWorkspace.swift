@@ -415,6 +415,12 @@ final class WritingWorkspace: ObservableObject {
         persist()
     }
 
+    func flushPersistence() {
+        persistTask?.cancel()
+        persistTask = nil
+        WritingSnapshotStore.save(tabs: tabs)
+    }
+
     private func persist() {
         // Strokes commit frequently. Coalesce writes so a long ink session
         // does not re-encode every document on every stroke.

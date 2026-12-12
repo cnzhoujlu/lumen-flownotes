@@ -14,6 +14,7 @@ struct WritingView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var sessionState: SessionState
 
     @AppStorage(PreferenceKeys.toolbarPosition)
@@ -117,8 +118,14 @@ struct WritingView: View {
         .onChange(of: reviewLayerDefaultVisible) { _, newValue in
             sessionState.layerVisibility.reviewInk = newValue
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                workspace.flushPersistence()
+            }
+        }
         .onDisappear {
             timerController.pause()
+            workspace.flushPersistence()
             sessionState.isActivePopoverPresented = false
             sessionState.isLayerPanelPresented = false
             if sessionState.phase == .active {
