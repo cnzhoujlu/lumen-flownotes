@@ -358,6 +358,7 @@ enum MoreTool: String, CaseIterable, Identifiable {
     case laser
     case stickyNote
     case photo
+    case file
     case background
     case timer
 
@@ -368,6 +369,7 @@ enum MoreTool: String, CaseIterable, Identifiable {
         case .laser: "激光笔"
         case .stickyNote: "便签"
         case .photo: "照片"
+        case .file: "导入文件"
         case .background: "背景"
         case .timer: "计时器"
         }
@@ -378,6 +380,7 @@ enum MoreTool: String, CaseIterable, Identifiable {
         case .laser: "dot.radiowaves.left.and.right"
         case .stickyNote: "note.text"
         case .photo: "photo.on.rectangle"
+        case .file: "doc.badge.plus"
         case .background: "rectangle.fill"
         case .timer: "timer"
         }

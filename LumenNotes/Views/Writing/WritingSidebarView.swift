@@ -99,7 +99,8 @@ struct WritingSidebarView: View {
                         VStack(spacing: 5) {
                             PageThumbnail(
                                 content: activeTab.pages[page],
-                                pageNumber: page
+                                pageNumber: page,
+                                pdfData: activeTab.backgroundPDFData
                             )
 
                             Text("第 \(page) 页")
@@ -145,6 +146,50 @@ struct WritingSidebarView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.top, 20)
+                }
+
+                Divider()
+                    .padding(.vertical, 4)
+
+                Text("示例文件")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
+                ForEach(SamplePDFLibrary.items) { item in
+                    Button {
+                        guard let data = SamplePDFLibrary.data(for: item) else { return }
+                        workspace.importPDF(data: data, title: item.title)
+                        onClose()
+                    } label: {
+                        HStack(spacing: 10) {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Color.red.opacity(0.10))
+                                .frame(width: 38, height: 46)
+                                .overlay {
+                                    Image(systemName: "doc.richtext")
+                                        .foregroundStyle(Color.red.opacity(0.72))
+                                }
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.title)
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                Text(item.subtitle)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer(minLength: 4)
+                        }
+                        .padding(8)
+                        .background(
+                            Color.primary.opacity(0.03),
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        )
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(12)
@@ -200,6 +245,7 @@ struct WritingSidebarView: View {
 private struct PageThumbnail: View {
     let content: WritingPageContent?
     let pageNumber: Int
+    let pdfData: Data?
 
     private let reference = CGRect(x: 0, y: 0, width: 1024, height: 768)
 
@@ -208,7 +254,10 @@ private struct PageThumbnail: View {
             RoundedRectangle(cornerRadius: 5, style: .continuous)
                 .fill(Color.white)
 
-            if let drawing = content?.drawing, !drawing.strokes.isEmpty {
+            if let pdfData {
+                PDFPageThumbnail(data: pdfData, page: pageNumber)
+                    .padding(2)
+            } else if let drawing = content?.drawing, !drawing.strokes.isEmpty {
                 Image(uiImage: drawing.image(from: reference, scale: 0.12))
                     .resizable()
                     .scaledToFit()

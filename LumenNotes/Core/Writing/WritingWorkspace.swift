@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import PDFKit
 import PencilKit
 import SwiftUI
 
@@ -37,6 +38,7 @@ struct WritingTab: Identifiable {
     var document: WritingDocument
     var pages: [Int: WritingPageContent]
     var currentPage: Int
+    var backgroundPDFData: Data?
 
     init(
         id: UUID = UUID(),
@@ -44,12 +46,14 @@ struct WritingTab: Identifiable {
         drawing: PKDrawing = PKDrawing(),
         objects: [CanvasObject] = [],
         currentPage: Int? = nil,
-        history: EditorHistory? = nil
+        history: EditorHistory? = nil,
+        backgroundPDFData: Data? = nil
     ) {
         let page = currentPage ?? document.initialPage
         self.id = id
         self.document = document
         self.currentPage = page
+        self.backgroundPDFData = backgroundPDFData
         self.pages = [
             page: WritingPageContent(
                 drawing: drawing,
@@ -251,6 +255,43 @@ final class WritingWorkspace: ObservableObject {
         objectWillChange.send()
     }
 
+    @discardableResult
+    func importPDF(data: Data, title: String) -> Bool {
+        guard let pdf = PDFDocument(data: data), pdf.pageCount > 0 else { return false }
+
+        saveCurrentPage()
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let document = WritingDocument(
+            id: "pdf-\(UUID().uuidString)",
+            courseID: activeDocument.courseID,
+            courseName: activeDocument.courseName,
+            title: trimmedTitle.isEmpty ? "导入的 PDF" : trimmedTitle,
+            symbol: ResourceKind.document.symbol,
+            colorHex: activeDocument.colorHex,
+            kind: .document,
+            initialPage: 1,
+            pageCount: pdf.pageCount
+        )
+
+        var newTab = WritingTab(
+            document: document,
+            currentPage: 1,
+            backgroundPDFData: data
+        )
+        let content = newTab.content(for: 1)
+        tabs.append(newTab)
+        activeTabID = newTab.id
+        state.currentPage = 1
+        state.pageCount = document.pageCount
+        state.objects = content.objects
+        state.clearSelection()
+        state.editingTextObjectID = nil
+        engine.setDrawing(content.drawing)
+        updateHistoryFlags()
+        objectWillChange.send()
+        return true
+    }
+
     func moveTab(_ id: UUID, to course: Course) {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
         let document = tabs[index].document
@@ -300,6 +341,7 @@ final class WritingWorkspace: ObservableObject {
         )
         newTab.pages = source.pages.mapValues { $0.copy() }
         newTab.currentPage = source.currentPage
+        newTab.backgroundPDFData = source.backgroundPDFData
 
         tabs.insert(newTab, at: sourceIndex + 1)
         activeTabID = newTab.id

@@ -1,0 +1,132 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 648 >>
+stream
+BT
+/F1 26 Tf
+72 704 Td (Linear Algebra) Tj
+/F1 12 Tf
+0 -28 Td (Lecture 04 - Vector spaces and bases) Tj
+/F1 14 Tf
+0 -34 Td (1. Vector spaces) Tj
+/F1 14 Tf
+0 -34 Td (2. Spanning sets) Tj
+0 -34 Td (3. Linear independence) Tj
+0 -34 Td (4. Basis and dimension) Tj
+ET
+q
+0.82 0.86 0.90 RG 0.7 w
+72 90 468 560 re S
+0.88 0.91 0.94 RG 0.5 w
+72 120 m 540 120 l S
+72 156 m 540 156 l S
+72 192 m 540 192 l S
+72 228 m 540 228 l S
+72 264 m 540 264 l S
+72 300 m 540 300 l S
+72 336 m 540 336 l S
+72 372 m 540 372 l S
+72 408 m 540 408 l S
+72 444 m 540 444 l S
+72 480 m 540 480 l S
+72 516 m 540 516 l S
+72 552 m 540 552 l S
+72 588 m 540 588 l S
+72 624 m 540 624 l S
+Q
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 396 >>
+stream
+BT
+/F1 26 Tf
+72 704 Td (Vector spaces) Tj
+/F1 12 Tf
+0 -28 Td (Lecture 04 - Vector spaces and bases) Tj
+/F1 14 Tf
+0 -34 Td (A vector space V over R is closed under addition) Tj
+/F1 14 Tf
+0 -34 Td (and scalar multiplication.) Tj
+0 -34 Td () Tj
+0 -34 Td (Examples: R^n, polynomials, matrices.) Tj
+0 -34 Td (Every element can be written as a linear combination) Tj
+0 -34 Td (of a spanning set.) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 732 >>
+stream
+BT
+/F1 26 Tf
+72 704 Td (Basis and dimension) Tj
+/F1 12 Tf
+0 -28 Td (Lecture 04 - Vector spaces and bases) Tj
+/F1 14 Tf
+0 -34 Td (A basis is a linearly independent spanning set.) Tj
+/F1 14 Tf
+0 -34 Td () Tj
+0 -34 Td (dim\(R^n\) = n) Tj
+0 -34 Td (dim\(P_n\) = n + 1) Tj
+0 -34 Td () Tj
+0 -34 Td (Coordinates are unique once a basis is chosen.) Tj
+ET
+q
+0.82 0.86 0.90 RG 0.7 w
+72 90 468 560 re S
+0.88 0.91 0.94 RG 0.5 w
+72 120 m 540 120 l S
+72 156 m 540 156 l S
+72 192 m 540 192 l S
+72 228 m 540 228 l S
+72 264 m 540 264 l S
+72 300 m 540 300 l S
+72 336 m 540 336 l S
+72 372 m 540 372 l S
+72 408 m 540 408 l S
+72 444 m 540 444 l S
+72 480 m 540 480 l S
+72 516 m 540 516 l S
+72 552 m 540 552 l S
+72 588 m 540 588 l S
+72 624 m 540 624 l S
+Q
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000203 00000 n 
+0000000329 00000 n 
+0000001028 00000 n 
+0000001154 00000 n 
+0000001601 00000 n 
+0000001727 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+2510
+%%EOF

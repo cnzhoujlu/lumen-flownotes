@@ -50,6 +50,7 @@
 		3F018D58CA41D467E77E42BE /* DrawingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C56D504FD95374DA65C978 /* DrawingState.swift */; };
 		13A8CD75AE488B5F4666F6F3 /* EditorHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DCB836085DD62D22F8F60C4 /* EditorHistory.swift */; };
 		D83A99EA74030A7B0153557C /* MockWritingLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */; };
+		3C1AFAB6404F7D23B2427E16 /* SamplePDFLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */; };
 		5AB42D9A121B526E335FEBDF /* WritingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E622C18CAFC376948D80268 /* WritingModels.swift */; };
 		0F03A80B4F2A1CD989ACB59A /* WritingRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */; };
 		BB8020A7A6480A2D48AF3C10 /* WritingTimerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87EEB65A606C946B102D38F /* WritingTimerController.swift */; };
@@ -65,6 +66,9 @@
 		B4232F3C8CE2AB75E5E40DE9 /* MaterialStyleEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C540800CD80E5274FDE3A37 /* MaterialStyleEnvironment.swift */; };
 		9E2329491580DDAFFFD27003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B8DC4DD9B38BFFA55FF5023 /* Assets.xcassets */; };
 		094E69C1B412B7729A13A147 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C145C36142CC43A5A74A69E2 /* PrivacyInfo.xcprivacy */; };
+		05DC0AA4C0EA2B2DB45497FE /* linear-algebra-lecture.pdf in Resources */ = {isa = PBXBuildFile; fileRef = A17705EA6CD57CC9F87BE1E4 /* linear-algebra-lecture.pdf */; };
+		4C453BC93CF6B64C7952184F /* organic-chemistry-notes.pdf in Resources */ = {isa = PBXBuildFile; fileRef = E32B9B9052F9D7FE19F3143B /* organic-chemistry-notes.pdf */; };
+		2135C0A51E8AD1DB25DB3609 /* weekly-study-planner.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 8212225E47DA7707EEDC8B7C /* weekly-study-planner.pdf */; };
 		3CF436D169787047967AE54F /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEFE42AF641D915CA267726A /* AccountView.swift */; };
 		13A239DD7F019564D4987955 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75F6166937FC79E41FD7616C /* LoginView.swift */; };
 		76A362E61FA49FD8F2553448 /* ClassFlowActivePopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA7FCA4214CA9C34D2BC1B4A /* ClassFlowActivePopover.swift */; };
@@ -111,6 +115,7 @@
 		B9413F57CF46B56771EF73D6 /* AssetLibraryPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9F4589312EEB37120AD2B2 /* AssetLibraryPanel.swift */; };
 		265DAF3DC7E5F1808F3CB03B /* ToolPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DAB7F4AB9613DAD2CF053B /* ToolPanels.swift */; };
 		285008C23E01AAF65CE31BB2 /* PaperBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5B74BD1945FBB504813A34 /* PaperBackgroundView.swift */; };
+		BA9778F20E009992D2CB95B3 /* PDFPageBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD9803AB1E53783D5DD2D66C /* PDFPageBackgroundView.swift */; };
 		CEA943275302E05B74E36ED0 /* FloatingToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CFC4AB9151482B2C7C549CE /* FloatingToolbar.swift */; };
 		812BAFF28DD0B1A8C67E6376 /* WritingWindowRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E051AAE4700C1D903F419990 /* WritingWindowRoot.swift */; };
 		59C1856295D74DA5108D37E3 /* WritingExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D1BECFE9EF57B470CEDDD5 /* WritingExtras.swift */; };
@@ -165,6 +170,7 @@
 		D3C56D504FD95374DA65C978 /* DrawingState.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "DrawingState.swift"; sourceTree = "<group>"; };
 		1DCB836085DD62D22F8F60C4 /* EditorHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "EditorHistory.swift"; sourceTree = "<group>"; };
 		3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "MockWritingLibrary.swift"; sourceTree = "<group>"; };
+		97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "SamplePDFLibrary.swift"; sourceTree = "<group>"; };
 		5E622C18CAFC376948D80268 /* WritingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingModels.swift"; sourceTree = "<group>"; };
 		1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingRouter.swift"; sourceTree = "<group>"; };
 		B87EEB65A606C946B102D38F /* WritingTimerController.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingTimerController.swift"; sourceTree = "<group>"; };
@@ -181,6 +187,9 @@
 		9B8DC4DD9B38BFFA55FF5023 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = "folder.assetcatalog"; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		07BDC589ADC092A974699C15 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = "text.plist.xml"; path = "Info.plist"; sourceTree = "<group>"; };
 		C145C36142CC43A5A74A69E2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = "text.xml"; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		A17705EA6CD57CC9F87BE1E4 /* linear-algebra-lecture.pdf */ = {isa = PBXFileReference; lastKnownFileType = "file"; path = "linear-algebra-lecture.pdf"; sourceTree = "<group>"; };
+		E32B9B9052F9D7FE19F3143B /* organic-chemistry-notes.pdf */ = {isa = PBXFileReference; lastKnownFileType = "file"; path = "organic-chemistry-notes.pdf"; sourceTree = "<group>"; };
+		8212225E47DA7707EEDC8B7C /* weekly-study-planner.pdf */ = {isa = PBXFileReference; lastKnownFileType = "file"; path = "weekly-study-planner.pdf"; sourceTree = "<group>"; };
 		FEFE42AF641D915CA267726A /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "AccountView.swift"; sourceTree = "<group>"; };
 		75F6166937FC79E41FD7616C /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "LoginView.swift"; sourceTree = "<group>"; };
 		BA7FCA4214CA9C34D2BC1B4A /* ClassFlowActivePopover.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "ClassFlowActivePopover.swift"; sourceTree = "<group>"; };
@@ -227,6 +236,7 @@
 		5A9F4589312EEB37120AD2B2 /* AssetLibraryPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "AssetLibraryPanel.swift"; sourceTree = "<group>"; };
 		F7DAB7F4AB9613DAD2CF053B /* ToolPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "ToolPanels.swift"; sourceTree = "<group>"; };
 		AD5B74BD1945FBB504813A34 /* PaperBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "PaperBackgroundView.swift"; sourceTree = "<group>"; };
+		BD9803AB1E53783D5DD2D66C /* PDFPageBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "PDFPageBackgroundView.swift"; sourceTree = "<group>"; };
 		3CFC4AB9151482B2C7C549CE /* FloatingToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "FloatingToolbar.swift"; sourceTree = "<group>"; };
 		E051AAE4700C1D903F419990 /* WritingWindowRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingWindowRoot.swift"; sourceTree = "<group>"; };
 		25D1BECFE9EF57B470CEDDD5 /* WritingExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingExtras.swift"; sourceTree = "<group>"; };
@@ -402,6 +412,7 @@
 				D3C56D504FD95374DA65C978 /* DrawingState.swift */,
 				1DCB836085DD62D22F8F60C4 /* EditorHistory.swift */,
 				3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */,
+				97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */,
 				5E622C18CAFC376948D80268 /* WritingModels.swift */,
 				1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */,
 				B87EEB65A606C946B102D38F /* WritingTimerController.swift */,
@@ -443,12 +454,25 @@
 		FB9FA575F6CFCDBF8EC5AF61 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				F47AF158313F4FDB18952C1D /* Samples */,
 				9B8DC4DD9B38BFFA55FF5023 /* Assets.xcassets */,
 				07BDC589ADC092A974699C15 /* Info.plist */,
 				C145C36142CC43A5A74A69E2 /* PrivacyInfo.xcprivacy */,
 			);
 			name = "Resources";
 			path = "Resources";
+			sourceTree = "<group>";
+		};
+
+		F47AF158313F4FDB18952C1D /* Samples */ = {
+			isa = PBXGroup;
+			children = (
+				A17705EA6CD57CC9F87BE1E4 /* linear-algebra-lecture.pdf */,
+				E32B9B9052F9D7FE19F3143B /* organic-chemistry-notes.pdf */,
+				8212225E47DA7707EEDC8B7C /* weekly-study-planner.pdf */,
+			);
+			name = "Samples";
+			path = "Samples";
 			sourceTree = "<group>";
 		};
 
@@ -620,6 +644,7 @@
 				E46C7C4A9AFAD9C4FE7694B0 /* Toolbar */,
 				45FDEE64C2B1B97146C5742D /* Windows */,
 				AD5B74BD1945FBB504813A34 /* PaperBackgroundView.swift */,
+				BD9803AB1E53783D5DD2D66C /* PDFPageBackgroundView.swift */,
 				25D1BECFE9EF57B470CEDDD5 /* WritingExtras.swift */,
 				8699D341C03F6117E9FBB010 /* WritingSidebarView.swift */,
 				3F9036AB5F169F5057ED916A /* WritingTopBar.swift */,
@@ -744,6 +769,9 @@
 			files = (
 				9E2329491580DDAFFFD27003 /* Assets.xcassets in Resources */,
 				094E69C1B412B7729A13A147 /* PrivacyInfo.xcprivacy in Resources */,
+				05DC0AA4C0EA2B2DB45497FE /* linear-algebra-lecture.pdf in Resources */,
+				4C453BC93CF6B64C7952184F /* organic-chemistry-notes.pdf in Resources */,
+				2135C0A51E8AD1DB25DB3609 /* weekly-study-planner.pdf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -797,6 +825,7 @@
 				3F018D58CA41D467E77E42BE /* DrawingState.swift in Sources */,
 				13A8CD75AE488B5F4666F6F3 /* EditorHistory.swift in Sources */,
 				D83A99EA74030A7B0153557C /* MockWritingLibrary.swift in Sources */,
+				3C1AFAB6404F7D23B2427E16 /* SamplePDFLibrary.swift in Sources */,
 				5AB42D9A121B526E335FEBDF /* WritingModels.swift in Sources */,
 				0F03A80B4F2A1CD989ACB59A /* WritingRouter.swift in Sources */,
 				BB8020A7A6480A2D48AF3C10 /* WritingTimerController.swift in Sources */,
@@ -856,6 +885,7 @@
 				B9413F57CF46B56771EF73D6 /* AssetLibraryPanel.swift in Sources */,
 				265DAF3DC7E5F1808F3CB03B /* ToolPanels.swift in Sources */,
 				285008C23E01AAF65CE31BB2 /* PaperBackgroundView.swift in Sources */,
+				BA9778F20E009992D2CB95B3 /* PDFPageBackgroundView.swift in Sources */,
 				CEA943275302E05B74E36ED0 /* FloatingToolbar.swift in Sources */,
 				812BAFF28DD0B1A8C67E6376 /* WritingWindowRoot.swift in Sources */,
 				59C1856295D74DA5108D37E3 /* WritingExtras.swift in Sources */,

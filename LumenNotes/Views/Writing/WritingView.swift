@@ -1,6 +1,7 @@
 import PhotosUI
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 private enum WritingPresentation {
     case writing
@@ -36,6 +37,7 @@ struct WritingView: View {
     @State private var isPaperPickerPresented = false
     @State private var isTimerPresented = false
     @State private var isPhotoPickerPresented = false
+    @State private var isFileImporterPresented = false
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var canvasSize: CGSize = .zero
     @State private var alertMessage: String?
@@ -232,9 +234,18 @@ struct WritingView: View {
                     ZStack(alignment: .topLeading) {
                         workspace.state.paperStyle.background
 
-                        PaperBackgroundView(style: workspace.state.paperStyle)
+                        if let pdfData = workspace.activeTab.backgroundPDFData {
+                            PDFPageBackgroundView(
+                                data: pdfData,
+                                page: workspace.state.currentPage
+                            )
                             .scaleEffect(canvasViewport.scale, anchor: .topLeading)
                             .offset(canvasViewport.offset)
+                        } else {
+                            PaperBackgroundView(style: workspace.state.paperStyle)
+                                .scaleEffect(canvasViewport.scale, anchor: .topLeading)
+                                .offset(canvasViewport.offset)
+                        }
 
                         MockPaperCanvas(
                             state: workspace.state,
@@ -353,6 +364,26 @@ struct WritingView: View {
                         selection: $selectedPhoto,
                         matching: .images
                     )
+                    .fileImporter(
+                        isPresented: $isFileImporterPresented,
+                        allowedContentTypes: [.pdf],
+                        allowsMultipleSelection: false
+                    ) { result in
+                        guard case .success(let urls) = result,
+                              let url = urls.first
+                        else { return }
+
+                        let access = url.startAccessingSecurityScopedResource()
+                        defer {
+                            if access { url.stopAccessingSecurityScopedResource() }
+                        }
+                        guard let data = try? Data(contentsOf: url),
+                              workspace.importPDF(
+                                data: data,
+                                title: url.deletingPathExtension().lastPathComponent
+                              )
+                        else { return }
+                    }
                     .onChange(of: selectedPhoto?.itemIdentifier) { _, _ in
                         guard let item = selectedPhoto else { return }
                         Task {
@@ -520,6 +551,8 @@ struct WritingView: View {
             workspace.commitSnapshot()
         case .photo:
             isPhotoPickerPresented = true
+        case .file:
+            isFileImporterPresented = true
         case .background:
             isPaperPickerPresented = true
         case .timer:
