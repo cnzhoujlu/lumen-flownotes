@@ -16,6 +16,7 @@ struct WritingSidebarView: View {
     let onClose: () -> Void
 
     @State private var mode: Mode = .files
+    @State private var isSampleDeckPresented = false
 
     private var course: Course? {
         MockData.snapshot().courses.first { $0.id == workspace.activeDocument.courseID }
@@ -50,6 +51,20 @@ struct WritingSidebarView: View {
         }
         .frame(width: 292)
         .frame(maxHeight: .infinity)
+        .sheet(isPresented: $isSampleDeckPresented) {
+            if let url = SamplePPTXLibrary.url {
+                VStack(spacing: 0) {
+                    QuickLookPreview(url: url)
+
+                    Text("PPT 为只读预览；导出 PDF 后可在画布上书写。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(10)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground))
+                }
+            }
+        }
     }
 
     private var header: some View {
@@ -191,6 +206,39 @@ struct WritingSidebarView: View {
                     }
                     .buttonStyle(.plain)
                 }
+
+                Button {
+                    isSampleDeckPresented = true
+                } label: {
+                    HStack(spacing: 10) {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color.orange.opacity(0.12))
+                            .frame(width: 38, height: 46)
+                            .overlay {
+                                Image(systemName: "rectangle.on.rectangle")
+                                    .foregroundStyle(Color.orange.opacity(0.82))
+                            }
+
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(SamplePPTXLibrary.title)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                            Text(SamplePPTXLibrary.subtitle)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer(minLength: 4)
+                    }
+                    .padding(8)
+                    .background(
+                        Color.primary.opacity(0.03),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(12)
         }

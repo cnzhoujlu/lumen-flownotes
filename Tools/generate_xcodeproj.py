@@ -41,7 +41,10 @@ def collect_files() -> list[Path]:
 
     samples = SOURCE_ROOT / "Resources" / "Samples"
     if samples.exists():
-        files.extend(path for path in samples.rglob("*.pdf") if path.is_file())
+        files.extend(
+            path for path in samples.rglob("*")
+            if path.is_file() and path.suffix in {".pdf", ".pptx"}
+        )
 
     return sorted(files, key=lambda path: path.as_posix().lower())
 
@@ -61,7 +64,7 @@ def file_type(path: Path) -> str:
 def category(path: Path) -> str:
     if path.suffix == ".swift":
         return "Sources"
-    if path.suffix in {".xcassets", ".xcprivacy", ".pdf"}:
+    if path.suffix in {".xcassets", ".xcprivacy", ".pdf", ".pptx"}:
         return "Resources"
     return "Resources"
 
@@ -147,7 +150,7 @@ for path in files:
     )
     file_refs.append(line)
 
-    if path.suffix in {".swift", ".xcassets", ".xcprivacy", ".pdf"}:
+    if path.suffix in {".swift", ".xcassets", ".xcprivacy", ".pdf", ".pptx"}:
         build_id = oid("buildfile:" + path.as_posix())
         build_files.append(
             f"\t\t{build_id} /* {path.name} in {category(path)} */ = "

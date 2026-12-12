@@ -52,6 +52,7 @@
 		D83A99EA74030A7B0153557C /* MockWritingLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */; };
 		328385B94E0B1E06186EDCD7 /* QuickLookFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37F4C5D523AC42668AC750E7 /* QuickLookFileStore.swift */; };
 		3C1AFAB6404F7D23B2427E16 /* SamplePDFLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */; };
+		884A563A2DFA991303F2BAE8 /* SamplePPTXLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2444F4D588E7B2AC6D3549A2 /* SamplePPTXLibrary.swift */; };
 		5AB42D9A121B526E335FEBDF /* WritingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E622C18CAFC376948D80268 /* WritingModels.swift */; };
 		0F03A80B4F2A1CD989ACB59A /* WritingRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */; };
 		79E8A9F4C69C3AEA6A26B959 /* WritingSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57DB8EA95B52C66858AA196 /* WritingSnapshotStore.swift */; };
@@ -68,6 +69,7 @@
 		B4232F3C8CE2AB75E5E40DE9 /* MaterialStyleEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C540800CD80E5274FDE3A37 /* MaterialStyleEnvironment.swift */; };
 		9E2329491580DDAFFFD27003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B8DC4DD9B38BFFA55FF5023 /* Assets.xcassets */; };
 		094E69C1B412B7729A13A147 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C145C36142CC43A5A74A69E2 /* PrivacyInfo.xcprivacy */; };
+		295F2B028104B248419B5821 /* cell-structure-slides.pptx in Resources */ = {isa = PBXBuildFile; fileRef = F7E0ECA47AA28034F25941D3 /* cell-structure-slides.pptx */; };
 		05DC0AA4C0EA2B2DB45497FE /* linear-algebra-lecture.pdf in Resources */ = {isa = PBXBuildFile; fileRef = A17705EA6CD57CC9F87BE1E4 /* linear-algebra-lecture.pdf */; };
 		4C453BC93CF6B64C7952184F /* organic-chemistry-notes.pdf in Resources */ = {isa = PBXBuildFile; fileRef = E32B9B9052F9D7FE19F3143B /* organic-chemistry-notes.pdf */; };
 		2135C0A51E8AD1DB25DB3609 /* weekly-study-planner.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 8212225E47DA7707EEDC8B7C /* weekly-study-planner.pdf */; };
@@ -175,6 +177,7 @@
 		3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "MockWritingLibrary.swift"; sourceTree = "<group>"; };
 		37F4C5D523AC42668AC750E7 /* QuickLookFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "QuickLookFileStore.swift"; sourceTree = "<group>"; };
 		97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "SamplePDFLibrary.swift"; sourceTree = "<group>"; };
+		2444F4D588E7B2AC6D3549A2 /* SamplePPTXLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "SamplePPTXLibrary.swift"; sourceTree = "<group>"; };
 		5E622C18CAFC376948D80268 /* WritingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingModels.swift"; sourceTree = "<group>"; };
 		1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingRouter.swift"; sourceTree = "<group>"; };
 		E57DB8EA95B52C66858AA196 /* WritingSnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingSnapshotStore.swift"; sourceTree = "<group>"; };
@@ -192,6 +195,7 @@
 		9B8DC4DD9B38BFFA55FF5023 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = "folder.assetcatalog"; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		07BDC589ADC092A974699C15 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = "text.plist.xml"; path = "Info.plist"; sourceTree = "<group>"; };
 		C145C36142CC43A5A74A69E2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = "text.xml"; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		F7E0ECA47AA28034F25941D3 /* cell-structure-slides.pptx */ = {isa = PBXFileReference; lastKnownFileType = "file"; path = "cell-structure-slides.pptx"; sourceTree = "<group>"; };
 		A17705EA6CD57CC9F87BE1E4 /* linear-algebra-lecture.pdf */ = {isa = PBXFileReference; lastKnownFileType = "file"; path = "linear-algebra-lecture.pdf"; sourceTree = "<group>"; };
 		E32B9B9052F9D7FE19F3143B /* organic-chemistry-notes.pdf */ = {isa = PBXFileReference; lastKnownFileType = "file"; path = "organic-chemistry-notes.pdf"; sourceTree = "<group>"; };
 		8212225E47DA7707EEDC8B7C /* weekly-study-planner.pdf */ = {isa = PBXFileReference; lastKnownFileType = "file"; path = "weekly-study-planner.pdf"; sourceTree = "<group>"; };
@@ -420,6 +424,7 @@
 				3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */,
 				37F4C5D523AC42668AC750E7 /* QuickLookFileStore.swift */,
 				97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */,
+				2444F4D588E7B2AC6D3549A2 /* SamplePPTXLibrary.swift */,
 				5E622C18CAFC376948D80268 /* WritingModels.swift */,
 				1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */,
 				E57DB8EA95B52C66858AA196 /* WritingSnapshotStore.swift */,
@@ -475,6 +480,7 @@
 		F47AF158313F4FDB18952C1D /* Samples */ = {
 			isa = PBXGroup;
 			children = (
+				F7E0ECA47AA28034F25941D3 /* cell-structure-slides.pptx */,
 				A17705EA6CD57CC9F87BE1E4 /* linear-algebra-lecture.pdf */,
 				E32B9B9052F9D7FE19F3143B /* organic-chemistry-notes.pdf */,
 				8212225E47DA7707EEDC8B7C /* weekly-study-planner.pdf */,
@@ -778,6 +784,7 @@
 			files = (
 				9E2329491580DDAFFFD27003 /* Assets.xcassets in Resources */,
 				094E69C1B412B7729A13A147 /* PrivacyInfo.xcprivacy in Resources */,
+				295F2B028104B248419B5821 /* cell-structure-slides.pptx in Resources */,
 				05DC0AA4C0EA2B2DB45497FE /* linear-algebra-lecture.pdf in Resources */,
 				4C453BC93CF6B64C7952184F /* organic-chemistry-notes.pdf in Resources */,
 				2135C0A51E8AD1DB25DB3609 /* weekly-study-planner.pdf in Resources */,
@@ -836,6 +843,7 @@
 				D83A99EA74030A7B0153557C /* MockWritingLibrary.swift in Sources */,
 				328385B94E0B1E06186EDCD7 /* QuickLookFileStore.swift in Sources */,
 				3C1AFAB6404F7D23B2427E16 /* SamplePDFLibrary.swift in Sources */,
+				884A563A2DFA991303F2BAE8 /* SamplePPTXLibrary.swift in Sources */,
 				5AB42D9A121B526E335FEBDF /* WritingModels.swift in Sources */,
 				0F03A80B4F2A1CD989ACB59A /* WritingRouter.swift in Sources */,
 				79E8A9F4C69C3AEA6A26B959 /* WritingSnapshotStore.swift in Sources */,
