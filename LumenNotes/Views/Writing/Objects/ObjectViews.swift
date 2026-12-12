@@ -5,6 +5,7 @@ import UIKit
 struct CanvasObjectView: View {
     let object: CanvasObject
     let isEditingText: Bool
+    let zoomScale: CGFloat
     let onSelect: () -> Void
     let onUpdate: (CanvasObject) -> Void
     let onCommit: () -> Void
@@ -51,21 +52,26 @@ struct CanvasObjectView: View {
     }
 
     private var moveGesture: some Gesture {
-        DragGesture(minimumDistance: 2)
+        DragGesture(minimumDistance: 2, coordinateSpace: .named("writingSpace"))
             .onChanged { value in
                 if moveStart == nil {
                     moveStart = object.center
                     onSelect()
                 }
-                dragOffset = value.translation
+                let zoom = max(0.5, zoomScale)
+                dragOffset = CGSize(
+                    width: value.translation.width / zoom,
+                    height: value.translation.height / zoom
+                )
             }
             .onEnded { value in
                 guard let start = moveStart else { return }
 
+                let zoom = max(0.5, zoomScale)
                 var updated = object
                 updated.center = CGPoint(
-                    x: start.x + value.translation.width,
-                    y: start.y + value.translation.height
+                    x: start.x + value.translation.width / zoom,
+                    y: start.y + value.translation.height / zoom
                 )
                 onUpdate(updated)
                 moveStart = nil
@@ -354,6 +360,7 @@ struct SelectionHandles: View {
     let accent: Color
     let state: DrawingState
     let workspace: WritingWorkspace
+    let zoomScale: CGFloat
 
     @State private var activeHandle: Int?
     @State private var startObject: CanvasObject?
@@ -408,7 +415,7 @@ struct SelectionHandles: View {
     }
 
     private func resizeGesture(for handle: HandleSpec) -> some Gesture {
-        DragGesture(minimumDistance: 1)
+        DragGesture(minimumDistance: 1, coordinateSpace: .named("writingSpace"))
             .onChanged { value in
                 if activeHandle != handle.id {
                     activeHandle = handle.id
@@ -416,8 +423,9 @@ struct SelectionHandles: View {
                 }
                 guard let start = startObject else { return }
 
-                let dx = value.translation.width
-                let dy = value.translation.height
+                let zoom = max(0.5, zoomScale)
+                let dx = value.translation.width / zoom
+                let dy = value.translation.height / zoom
                 var minX = start.frame.minX
                 var maxX = start.frame.maxX
                 var minY = start.frame.minY

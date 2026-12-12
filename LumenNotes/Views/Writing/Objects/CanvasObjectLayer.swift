@@ -40,6 +40,7 @@ struct CanvasObjectLayer: View {
                 CanvasObjectView(
                     object: object,
                     isEditingText: state.editingTextObjectID == object.id,
+                    zoomScale: viewport.scale,
                     onSelect: {
                         if let editing = state.editingTextObjectID, editing != object.id {
                             state.endTextEditing()
@@ -75,14 +76,14 @@ struct CanvasObjectLayer: View {
                     object: selected,
                     accent: accent,
                     state: state,
-                    workspace: workspace
+                    workspace: workspace,
+                    zoomScale: viewport.scale
                 )
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height)
         .scaleEffect(viewport.scale, anchor: .topLeading)
         .offset(viewport.offset)
-        .allowsHitTesting(!viewport.isTransformed)
     }
 
     private var shapeCreationGesture: some Gesture {
