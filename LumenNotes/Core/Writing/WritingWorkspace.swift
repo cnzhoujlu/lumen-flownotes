@@ -82,6 +82,7 @@ final class WritingWorkspace: ObservableObject {
 
     let state: DrawingState
     let engine: CanvasEngine
+    private var persistTask: Task<Void, Never>?
 
     init(
         documents: [WritingDocument],
@@ -415,7 +416,14 @@ final class WritingWorkspace: ObservableObject {
     }
 
     private func persist() {
-        WritingSnapshotStore.save(tabs: tabs)
+        // Strokes commit frequently. Coalesce writes so a long ink session
+        // does not re-encode every document on every stroke.
+        persistTask?.cancel()
+        persistTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            guard !Task.isCancelled, let self else { return }
+            WritingSnapshotStore.save(tabs: self.tabs)
+        }
     }
 
     private func updateHistoryFlags() {
