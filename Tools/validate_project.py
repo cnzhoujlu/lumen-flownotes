@@ -157,7 +157,7 @@ def check_pbxproj() -> None:
 def check_codemagic() -> None:
     text = YAML.read_text(encoding="utf-8")
     check("triggering:" not in text, "Codemagic must remain manual-only")
-    check("submit_to_testflight: true" in text, "TestFlight publishing missing")
+    check("submit_to_testflight: false" in text, "TestFlight upload mode missing")
     check("submit_to_app_store: false" in text, "App Store submission must stay off")
     check(
         "https://github.com/cnzhoujlu/lumen-flownotes.git" in text,

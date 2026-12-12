@@ -392,6 +392,8 @@ environment:
 3. 归档并导出 IPA
 4. 通过 `Lumen Flownotes CI` 集成上传 TestFlight
 
+当前 `submit_to_testflight: false`：只上传到 TestFlight，不自动提交外部 Beta App Review。内部测试员可以直接安装；如果要开放外部测试，先在 App Store Connect 填好 Test Information 和 Beta App Review Information，再把该值改为 `true`。
+
 ## 验证边界
 
 本工程在 Windows 环境中生成，当前机器没有 Xcode / SwiftUI 编译环境，因此未在本地执行 `xcodebuild`。已完成：
