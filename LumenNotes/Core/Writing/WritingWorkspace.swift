@@ -39,6 +39,9 @@ struct WritingTab: Identifiable {
     var pages: [Int: WritingPageContent]
     var currentPage: Int
     var backgroundPDFData: Data?
+    var sourceName: String?
+    var sourceSize: Int?
+    var paperStyle: PaperStyle
 
     init(
         id: UUID = UUID(),
@@ -47,13 +50,19 @@ struct WritingTab: Identifiable {
         objects: [CanvasObject] = [],
         currentPage: Int? = nil,
         history: EditorHistory? = nil,
-        backgroundPDFData: Data? = nil
+        backgroundPDFData: Data? = nil,
+        sourceName: String? = nil,
+        sourceSize: Int? = nil,
+        paperStyle: PaperStyle = .plain
     ) {
         let page = currentPage ?? document.initialPage
         self.id = id
         self.document = document
         self.currentPage = page
         self.backgroundPDFData = backgroundPDFData
+        self.sourceName = sourceName
+        self.sourceSize = sourceSize
+        self.paperStyle = paperStyle
         self.pages = [
             page: WritingPageContent(
                 drawing: drawing,
@@ -103,15 +112,24 @@ final class WritingWorkspace: ObservableObject {
         let resolved = documents.isEmpty ? [fallback] : documents
         let chosen = resolved.first { $0.id == preferredDocumentID } ?? resolved[0]
 
-        var initialTabs = WritingSnapshotStore.load()
-            .map(WritingSnapshotStore.restore) ?? []
+        let restoredWorkspace = WritingSnapshotStore.load()
+        var initialTabs = restoredWorkspace.map(WritingSnapshotStore.restore) ?? []
         if initialTabs.isEmpty {
             initialTabs = [WritingTab(document: chosen)]
         } else if !initialTabs.contains(where: { $0.document.id == chosen.id }) {
             initialTabs.append(WritingTab(document: chosen))
         }
 
-        let preferredIndex = initialTabs.firstIndex { $0.document.id == chosen.id } ?? 0
+        let chosenIndex = initialTabs.firstIndex { $0.document.id == chosen.id }
+        let restoredIndex = restoredWorkspace?.activeTabID
+            .flatMap(UUID.init(uuidString:))
+            .flatMap { id in initialTabs.firstIndex { $0.id == id } }
+        let preferredIndex: Int
+        if preferredDocumentID != nil, let chosenIndex {
+            preferredIndex = chosenIndex
+        } else {
+            preferredIndex = restoredIndex ?? chosenIndex ?? 0
+        }
         let requestedPage = min(
             max(initialPage ?? initialTabs[preferredIndex].currentPage, 1),
             max(1, chosen.pageCount)
@@ -129,6 +147,7 @@ final class WritingWorkspace: ObservableObject {
             ?? WritingPageContent()
         state.currentPage = requestedPage
         state.pageCount = chosen.pageCount
+        state.paperStyle = initialTab.paperStyle
         state.objects = content.objects
         engine.setDrawing(content.drawing)
 
@@ -179,6 +198,7 @@ final class WritingWorkspace: ObservableObject {
 
         state.currentPage = min(max(newTab.currentPage, 1), max(1, document.pageCount))
         state.pageCount = document.pageCount
+        state.paperStyle = newTab.paperStyle
         state.objects = content.objects
         state.clearSelection()
         state.editingTextObjectID = nil
@@ -201,6 +221,7 @@ final class WritingWorkspace: ObservableObject {
         state.objects = content.objects
         state.currentPage = page
         state.pageCount = tabs[index].document.pageCount
+        state.paperStyle = tabs[index].paperStyle
         state.clearSelection()
         state.editingTextObjectID = nil
         state.isWriting = false
@@ -288,13 +309,16 @@ final class WritingWorkspace: ObservableObject {
         var newTab = WritingTab(
             document: document,
             currentPage: 1,
-            backgroundPDFData: data
+            backgroundPDFData: data,
+            sourceName: trimmedTitle.isEmpty ? "导入的 PDF" : trimmedTitle,
+            sourceSize: data.count
         )
         let content = newTab.content(for: 1)
         tabs.append(newTab)
         activeTabID = newTab.id
         state.currentPage = 1
         state.pageCount = document.pageCount
+        state.paperStyle = newTab.paperStyle
         state.objects = content.objects
         state.clearSelection()
         state.editingTextObjectID = nil
@@ -303,6 +327,37 @@ final class WritingWorkspace: ObservableObject {
         objectWillChange.send()
         persist()
         return true
+    }
+
+    func reorderTab(_ id: UUID, before destinationID: UUID) {
+        guard id != destinationID,
+              let sourceIndex = tabs.firstIndex(where: { $0.id == id }),
+              let destinationIndex = tabs.firstIndex(where: { $0.id == destinationID })
+        else { return }
+
+        let tab = tabs.remove(at: sourceIndex)
+        let insertionIndex = destinationIndex > sourceIndex
+            ? destinationIndex - 1
+            : destinationIndex
+        tabs.insert(tab, at: min(max(0, insertionIndex), tabs.count))
+        objectWillChange.send()
+        persist()
+    }
+
+    func updateActiveSource(name: String, size: Int?) {
+        guard let index = tabs.firstIndex(where: { $0.id == activeTabID }) else { return }
+        tabs[index].sourceName = name
+        tabs[index].sourceSize = size
+        objectWillChange.send()
+        persist()
+    }
+
+    func setPaperStyle(_ style: PaperStyle) {
+        state.paperStyle = style
+        guard let index = tabs.firstIndex(where: { $0.id == activeTabID }) else { return }
+        tabs[index].paperStyle = style
+        objectWillChange.send()
+        persist()
     }
 
     func moveTab(_ id: UUID, to course: Course) {
@@ -357,6 +412,9 @@ final class WritingWorkspace: ObservableObject {
         newTab.pages = source.pages.mapValues { $0.copy() }
         newTab.currentPage = source.currentPage
         newTab.backgroundPDFData = source.backgroundPDFData
+        newTab.sourceName = source.sourceName
+        newTab.sourceSize = source.sourceSize
+        newTab.paperStyle = source.paperStyle
 
         tabs.insert(newTab, at: sourceIndex + 1)
         activeTabID = newTab.id
@@ -364,6 +422,7 @@ final class WritingWorkspace: ObservableObject {
         state.objects = content.objects
         state.currentPage = newTab.currentPage
         state.pageCount = newTab.document.pageCount
+        state.paperStyle = newTab.paperStyle
         state.clearSelection()
         engine.setDrawing(content.drawing)
         updateHistoryFlags()
@@ -418,7 +477,7 @@ final class WritingWorkspace: ObservableObject {
     func flushPersistence() {
         persistTask?.cancel()
         persistTask = nil
-        WritingSnapshotStore.save(tabs: tabs)
+        WritingSnapshotStore.save(tabs: tabs, activeTabID: activeTabID)
     }
 
     private func persist() {
@@ -428,7 +487,7 @@ final class WritingWorkspace: ObservableObject {
         persistTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 450_000_000)
             guard !Task.isCancelled, let self else { return }
-            WritingSnapshotStore.save(tabs: self.tabs)
+            WritingSnapshotStore.save(tabs: self.tabs, activeTabID: self.activeTabID)
         }
     }
 

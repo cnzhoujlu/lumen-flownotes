@@ -4,6 +4,7 @@ import PencilKit
 struct WritingStoredWorkspace: Codable {
     var version = 1
     var tabs: [WritingStoredTab]
+    var activeTabID: String?
 }
 
 struct WritingStoredTab: Codable {
@@ -11,6 +12,9 @@ struct WritingStoredTab: Codable {
     var currentPage: Int
     var pages: [WritingStoredPage]
     var backgroundPDFData: Data?
+    var sourceName: String?
+    var sourceSize: Int?
+    var paperStyle: String?
 }
 
 struct WritingStoredPage: Codable {
@@ -64,7 +68,7 @@ enum WritingSnapshotStore {
         return try? JSONDecoder().decode(WritingStoredWorkspace.self, from: data)
     }
 
-    static func save(tabs: [WritingTab]) {
+    static func save(tabs: [WritingTab], activeTabID: UUID?) {
         let stored = WritingStoredWorkspace(
             tabs: tabs.map { tab in
                 WritingStoredTab(
@@ -77,9 +81,13 @@ enum WritingSnapshotStore {
                             objects: content.objects.map(storedObject)
                         )
                     },
-                    backgroundPDFData: tab.backgroundPDFData
+                    backgroundPDFData: tab.backgroundPDFData,
+                    sourceName: tab.sourceName,
+                    sourceSize: tab.sourceSize,
+                    paperStyle: tab.paperStyle.rawValue
                 )
-            }
+            },
+            activeTabID: activeTabID?.uuidString
         )
         guard let data = try? JSONEncoder().encode(stored) else { return }
         defaults.set(data, forKey: key)
@@ -90,7 +98,10 @@ enum WritingSnapshotStore {
             var tab = WritingTab(
                 document: storedTab.document,
                 currentPage: storedTab.currentPage,
-                backgroundPDFData: storedTab.backgroundPDFData
+                backgroundPDFData: storedTab.backgroundPDFData,
+                sourceName: storedTab.sourceName,
+                sourceSize: storedTab.sourceSize,
+                paperStyle: PaperStyle(rawValue: storedTab.paperStyle ?? "") ?? .plain
             )
             tab.pages = Dictionary(
                 uniqueKeysWithValues: storedTab.pages.map { storedPage in

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 struct WritingTopBar: View {
     @ObservedObject var workspace: WritingWorkspace
@@ -185,6 +186,8 @@ private struct WritingTabStrip: View {
     let onDuplicate: (WritingTab) -> Void
     let onMove: (WritingTab, Course) -> Void
 
+    @State private var draggedTabID: UUID?
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: 7) {
@@ -201,7 +204,18 @@ private struct WritingTabStrip: View {
                         },
                         onExpand: {
                             expandedTab = tab
+                        },
+                        onDragStart: {
+                            draggedTabID = tab.id
                         }
+                    )
+                    .onDrop(
+                        of: [.text],
+                        delegate: WritingTabDropDelegate(
+                            destinationID: tab.id,
+                            workspace: workspace,
+                            draggedTabID: $draggedTabID
+                        )
                     )
                     .scrollTransition(.interactive, axis: .horizontal) { content, phase in
                         content
@@ -241,6 +255,7 @@ private struct WritingTabChip: View {
     let onSelect: () -> Void
     let onClose: () -> Void
     let onExpand: () -> Void
+    let onDragStart: () -> Void
 
     var body: some View {
         HStack(spacing: 7) {
@@ -302,7 +317,8 @@ private struct WritingTabChip: View {
         .contentShape(Capsule())
         .onTapGesture(perform: onSelect)
         .onDrag {
-            makeDragProvider()
+            onDragStart()
+            return makeDragProvider()
         } preview: {
             HStack(spacing: 7) {
                 Capsule()
@@ -331,6 +347,26 @@ private struct WritingTabChip: View {
         let activity = WritingActivity.make(document: tab.document)
         provider.registerObject(activity, visibility: .all)
         return provider
+    }
+}
+
+private struct WritingTabDropDelegate: DropDelegate {
+    let destinationID: UUID
+    let workspace: WritingWorkspace
+    @Binding var draggedTabID: UUID?
+
+    func dropEntered(info: DropInfo) {
+        guard let draggedTabID, draggedTabID != destinationID else { return }
+        workspace.reorderTab(draggedTabID, before: destinationID)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        draggedTabID = nil
+        return true
     }
 }
 
@@ -365,7 +401,16 @@ private struct TabInfoPopover: View {
 
             infoRow("类型", tab.document.kind.title)
             infoRow("页数", "\(tab.document.pageCount) 页")
-            infoRow("来源", "Lumen Notes 本地文件")
+            infoRow("来源", tab.sourceName ?? "Lumen Notes 本地文件")
+            if let sourceSize = tab.sourceSize {
+                infoRow(
+                    "大小",
+                    ByteCountFormatter.string(
+                        fromByteCount: Int64(sourceSize),
+                        countStyle: .file
+                    )
+                )
+            }
             infoRow("文件 ID", tab.document.id)
 
             Divider()

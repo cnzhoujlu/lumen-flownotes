@@ -3,6 +3,7 @@ import UIKit
 
 struct PaperStylePicker: View {
     @ObservedObject var state: DrawingState
+    let onSelect: (PaperStyle) -> Void
     @Environment(\.dismiss) private var dismiss
 
     private let columns = [
@@ -15,7 +16,7 @@ struct PaperStylePicker: View {
                 LazyVGrid(columns: columns, spacing: 14) {
                     ForEach(PaperStyle.allCases) { style in
                         Button {
-                            state.setPaperStyle(style)
+                            onSelect(style)
                             dismiss()
                         } label: {
                             VStack(spacing: 8) {

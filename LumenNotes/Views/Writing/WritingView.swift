@@ -73,7 +73,10 @@ struct WritingView: View {
             }
         }
         .sheet(isPresented: $isPaperPickerPresented) {
-            PaperStylePicker(state: workspace.state)
+            PaperStylePicker(
+                state: workspace.state,
+                onSelect: { workspace.setPaperStyle($0) }
+            )
         }
         .sheet(isPresented: $isQuickLookPresented) {
             if let quickLookURL {
@@ -392,6 +395,7 @@ struct WritingView: View {
                         isPresented: $isFileImporterPresented,
                         allowedContentTypes: [
                             .pdf,
+                            .image,
                             UTType(importedAs: "org.openxmlformats.presentationml.presentation"),
                             UTType(importedAs: "com.microsoft.powerpoint.ppt")
                         ],
@@ -406,13 +410,31 @@ struct WritingView: View {
                             if access { url.stopAccessingSecurityScopedResource() }
                         }
 
-                        if url.pathExtension.lowercased() == "pdf" {
+                        let fileExtension = url.pathExtension.lowercased()
+                        if fileExtension == "pdf" {
                             guard let data = try? Data(contentsOf: url),
                                   workspace.importPDF(
                                     data: data,
                                     title: url.deletingPathExtension().lastPathComponent
                                   )
                             else { return }
+                            return
+                        }
+
+                        if ["png", "jpg", "jpeg", "heic", "heif", "gif", "webp", "tiff"].contains(fileExtension) {
+                            guard let data = try? Data(contentsOf: url),
+                                  let image = UIImage(data: data)
+                            else { return }
+                            let point = CGPoint(
+                                x: max(180, canvasSize.width / 2),
+                                y: max(140, canvasSize.height / 2)
+                            )
+                            workspace.state.addImage(image, at: point)
+                            workspace.commitSnapshot()
+                            workspace.updateActiveSource(
+                                name: url.lastPathComponent,
+                                size: data.count
+                            )
                             return
                         }
 
@@ -436,6 +458,10 @@ struct WritingView: View {
                                 )
                                 workspace.state.addImage(image, at: point)
                                 workspace.commitSnapshot()
+                                workspace.updateActiveSource(
+                                    name: "相册照片",
+                                    size: data.count
+                                )
                                 selectedPhoto = nil
                             }
                         }

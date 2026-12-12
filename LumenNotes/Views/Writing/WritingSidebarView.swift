@@ -18,13 +18,8 @@ struct WritingSidebarView: View {
     @State private var mode: Mode = .files
     @State private var isSampleDeckPresented = false
 
-    private var course: Course? {
-        MockData.snapshot().courses.first { $0.id == workspace.activeDocument.courseID }
-    }
-
-    private var courseDocuments: [WritingDocument] {
-        guard let course else { return [] }
-        return MockWritingLibrary.documents(for: course)
+    private var courses: [Course] {
+        MockData.snapshot().courses
     }
 
     private var activeTab: WritingTab {
@@ -144,23 +139,30 @@ struct WritingSidebarView: View {
     private var courseBrowser: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
-                if let course {
-                    HStack(spacing: 8) {
-                        Image(systemName: "folder")
-                        Text(course.name)
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .foregroundStyle(course.color)
-                    .padding(.bottom, 4)
-
-                    ForEach(courseDocuments) { document in
-                        courseRow(document)
-                    }
-                } else {
-                    Text("当前文件没有关联课程。")
+                if courses.isEmpty {
+                    Text("当前没有课程。")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.top, 20)
+                } else {
+                    ForEach(courses) { course in
+                        HStack(spacing: 8) {
+                            Image(systemName: "folder")
+                            Text(course.name)
+                                .font(.subheadline.weight(.semibold))
+                            Spacer(minLength: 4)
+                            Text("\(MockWritingLibrary.documents(for: course).count)")
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        .foregroundStyle(course.color)
+                        .padding(.top, 6)
+                        .padding(.bottom, 3)
+
+                        ForEach(MockWritingLibrary.documents(for: course)) { document in
+                            courseRow(document)
+                        }
+                    }
                 }
 
                 Divider()
@@ -314,6 +316,30 @@ private struct PageThumbnail: View {
                 Text("\(pageNumber)")
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(Color.black.opacity(0.28))
+            }
+
+            if let content, !content.objects.isEmpty {
+                GeometryReader { proxy in
+                    let scale = proxy.size.width / 1024
+                    ForEach(content.objects) { object in
+                        CanvasObjectView(
+                            object: object,
+                            isEditingText: false,
+                            zoomScale: 1,
+                            onSelect: {},
+                            onUpdate: { _ in },
+                            onCommit: {},
+                            onTextChange: { _ in },
+                            onEndTextEditing: {}
+                        )
+                        .scaleEffect(scale)
+                        .position(
+                            x: object.center.x * scale,
+                            y: object.center.y * scale
+                        )
+                    }
+                }
+                .allowsHitTesting(false)
             }
         }
         .aspectRatio(4.0 / 3.0, contentMode: .fit)
