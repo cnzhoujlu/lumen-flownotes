@@ -54,6 +54,7 @@
 		3C1AFAB6404F7D23B2427E16 /* SamplePDFLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */; };
 		5AB42D9A121B526E335FEBDF /* WritingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E622C18CAFC376948D80268 /* WritingModels.swift */; };
 		0F03A80B4F2A1CD989ACB59A /* WritingRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */; };
+		79E8A9F4C69C3AEA6A26B959 /* WritingSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57DB8EA95B52C66858AA196 /* WritingSnapshotStore.swift */; };
 		BB8020A7A6480A2D48AF3C10 /* WritingTimerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87EEB65A606C946B102D38F /* WritingTimerController.swift */; };
 		09C9052F6FB741F8DBEB3A4A /* WritingWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E06ACE0E5E6D65459C408F8 /* WritingWorkspace.swift */; };
 		AA96CBB109B7F6B40151BCF1 /* AppBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27584EB525D90CFC1BD1D457 /* AppBackground.swift */; };
@@ -176,6 +177,7 @@
 		97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "SamplePDFLibrary.swift"; sourceTree = "<group>"; };
 		5E622C18CAFC376948D80268 /* WritingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingModels.swift"; sourceTree = "<group>"; };
 		1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingRouter.swift"; sourceTree = "<group>"; };
+		E57DB8EA95B52C66858AA196 /* WritingSnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingSnapshotStore.swift"; sourceTree = "<group>"; };
 		B87EEB65A606C946B102D38F /* WritingTimerController.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingTimerController.swift"; sourceTree = "<group>"; };
 		5E06ACE0E5E6D65459C408F8 /* WritingWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingWorkspace.swift"; sourceTree = "<group>"; };
 		27584EB525D90CFC1BD1D457 /* AppBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "AppBackground.swift"; sourceTree = "<group>"; };
@@ -420,6 +422,7 @@
 				97AD2947EC78EEB6DC09321F /* SamplePDFLibrary.swift */,
 				5E622C18CAFC376948D80268 /* WritingModels.swift */,
 				1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */,
+				E57DB8EA95B52C66858AA196 /* WritingSnapshotStore.swift */,
 				B87EEB65A606C946B102D38F /* WritingTimerController.swift */,
 				5E06ACE0E5E6D65459C408F8 /* WritingWorkspace.swift */,
 			);
@@ -835,6 +838,7 @@
 				3C1AFAB6404F7D23B2427E16 /* SamplePDFLibrary.swift in Sources */,
 				5AB42D9A121B526E335FEBDF /* WritingModels.swift in Sources */,
 				0F03A80B4F2A1CD989ACB59A /* WritingRouter.swift in Sources */,
+				79E8A9F4C69C3AEA6A26B959 /* WritingSnapshotStore.swift in Sources */,
 				BB8020A7A6480A2D48AF3C10 /* WritingTimerController.swift in Sources */,
 				09C9052F6FB741F8DBEB3A4A /* WritingWorkspace.swift in Sources */,
 				AA96CBB109B7F6B40151BCF1 /* AppBackground.swift in Sources */,

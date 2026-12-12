@@ -101,18 +101,25 @@ final class WritingWorkspace: ObservableObject {
         )
         let resolved = documents.isEmpty ? [fallback] : documents
         let chosen = resolved.first { $0.id == preferredDocumentID } ?? resolved[0]
+
+        var initialTabs = WritingSnapshotStore.load()
+            .map(WritingSnapshotStore.restore) ?? []
+        if initialTabs.isEmpty {
+            initialTabs = [WritingTab(document: chosen)]
+        } else if !initialTabs.contains(where: { $0.document.id == chosen.id }) {
+            initialTabs.append(WritingTab(document: chosen))
+        }
+
+        let preferredIndex = initialTabs.firstIndex { $0.document.id == chosen.id } ?? 0
         let requestedPage = min(
-            max(initialPage ?? chosen.initialPage, 1),
+            max(initialPage ?? initialTabs[preferredIndex].currentPage, 1),
             max(1, chosen.pageCount)
         )
-        var initialTab = WritingTab(
-            document: chosen,
-            currentPage: requestedPage
-        )
+        initialTabs[preferredIndex].currentPage = requestedPage
+        let initialTab = initialTabs[preferredIndex]
 
-        // Open order starts with one tab. Other course files are appended by
-        // the workspace when the sidebar opens them.
-        tabs = [initialTab]
+        // Restored tabs retain their open order. New documents append.
+        tabs = initialTabs
         activeTabID = initialTab.id
         state = DrawingState()
         engine = CanvasEngine()
@@ -177,6 +184,7 @@ final class WritingWorkspace: ObservableObject {
         engine.setDrawing(content.drawing)
         updateHistoryFlags()
         objectWillChange.send()
+        persist()
     }
 
     func switchToTab(_ id: UUID) {
@@ -199,6 +207,7 @@ final class WritingWorkspace: ObservableObject {
 
         engine.setDrawing(content.drawing)
         updateHistoryFlags()
+        persist()
     }
 
     func commitSnapshot() {
@@ -215,6 +224,7 @@ final class WritingWorkspace: ObservableObject {
         content.history.record(snapshot)
         updateHistoryFlags()
         objectWillChange.send()
+        persist()
     }
 
     func undo() {
@@ -253,6 +263,7 @@ final class WritingWorkspace: ObservableObject {
             switchToTab(tabs[nextIndex].id)
         }
         objectWillChange.send()
+        persist()
     }
 
     @discardableResult
@@ -289,6 +300,7 @@ final class WritingWorkspace: ObservableObject {
         engine.setDrawing(content.drawing)
         updateHistoryFlags()
         objectWillChange.send()
+        persist()
         return true
     }
 
@@ -307,6 +319,7 @@ final class WritingWorkspace: ObservableObject {
             pageCount: document.pageCount
         )
         objectWillChange.send()
+        persist()
     }
 
     func renameActive(to title: String) {
@@ -317,6 +330,7 @@ final class WritingWorkspace: ObservableObject {
 
         tabs[index].document.title = trimmed
         objectWillChange.send()
+        persist()
     }
 
     func duplicateActiveTab() {
@@ -353,6 +367,7 @@ final class WritingWorkspace: ObservableObject {
         engine.setDrawing(content.drawing)
         updateHistoryFlags()
         objectWillChange.send()
+        persist()
     }
 
     func setPage(_ page: Int) {
@@ -372,6 +387,7 @@ final class WritingWorkspace: ObservableObject {
         engine.setDrawing(content.drawing)
         updateHistoryFlags()
         objectWillChange.send()
+        persist()
     }
 
     private func saveCurrentPage() {
@@ -395,6 +411,11 @@ final class WritingWorkspace: ObservableObject {
         engine.setDrawing(drawing)
         updateHistoryFlags()
         objectWillChange.send()
+        persist()
+    }
+
+    private func persist() {
+        WritingSnapshotStore.save(tabs: tabs)
     }
 
     private func updateHistoryFlags() {
