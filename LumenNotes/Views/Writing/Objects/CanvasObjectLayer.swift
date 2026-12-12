@@ -6,6 +6,9 @@ struct CanvasObjectLayer: View {
     let canvasSize: CGSize
     let accent: Color
 
+    @State private var shapeStart: CGPoint?
+    @State private var shapeDraft: CGRect?
+
     var body: some View {
         ZStack {
             if state.isObjectEditing {
@@ -17,6 +20,19 @@ struct CanvasObjectLayer: View {
                                 handleTap(at: value.location)
                             }
                     )
+                    .simultaneousGesture(shapeCreationGesture)
+            }
+
+            if let draft = shapeDraft {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .stroke(
+                        accent.opacity(0.9),
+                        style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])
+                    )
+                    .background(accent.opacity(0.06))
+                    .frame(width: draft.width, height: draft.height)
+                    .position(x: draft.midX, y: draft.midY)
+                    .allowsHitTesting(false)
             }
 
             ForEach(state.objects) { object in
@@ -63,6 +79,48 @@ struct CanvasObjectLayer: View {
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height)
+    }
+
+    private var shapeCreationGesture: some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { value in
+                guard state.activeTool == .shapes else { return }
+
+                if shapeStart == nil {
+                    let hit = state.objects.reversed().contains {
+                        $0.contains(value.startLocation)
+                    }
+                    guard !hit else { return }
+                    shapeStart = value.startLocation
+                }
+
+                guard let start = shapeStart else { return }
+                shapeDraft = CGRect(
+                    x: min(start.x, value.location.x),
+                    y: min(start.y, value.location.y),
+                    width: abs(value.location.x - start.x),
+                    height: abs(value.location.y - start.y)
+                )
+            }
+            .onEnded { _ in
+                defer {
+                    shapeStart = nil
+                    shapeDraft = nil
+                }
+                guard state.activeTool == .shapes,
+                      let draft = shapeDraft,
+                      draft.width > 12,
+                      draft.height > 12
+                else { return }
+
+                if state.usesArrowForInsertion {
+                    state.addArrow(in: draft)
+                } else {
+                    state.addShape(in: draft)
+                }
+                workspace.commitSnapshot()
+                LumenHaptics.impact(.light)
+            }
     }
 
     private func handleTap(at location: CGPoint) {

@@ -32,6 +32,8 @@ struct WritingTopBar: View {
             ClassFlowIndicator(state: state)
 
             pageBadge
+                .fixedSize(horizontal: true, vertical: false)
+                .layoutPriority(2)
 
             HStack(spacing: 2) {
                 Button {
@@ -135,7 +137,7 @@ struct WritingTopBar: View {
     }
 }
 
-private struct WritingPageBadge: View {
+struct WritingPageBadge: View {
     @ObservedObject var state: DrawingState
 
     var body: some View {
@@ -159,8 +161,12 @@ private struct WritingTabStrip: View {
                     WritingTabChip(
                         tab: tab,
                         isSelected: tab.id == workspace.activeTabID,
+                        canClose: workspace.tabs.count > 1,
                         onSelect: {
                             workspace.switchToTab(tab.id)
+                        },
+                        onClose: {
+                            workspace.closeTab(tab.id)
                         }
                     )
                 }
@@ -175,7 +181,9 @@ private struct WritingTabStrip: View {
 private struct WritingTabChip: View {
     let tab: WritingTab
     let isSelected: Bool
+    let canClose: Bool
     let onSelect: () -> Void
+    let onClose: () -> Void
 
     var body: some View {
         HStack(spacing: 7) {
@@ -192,6 +200,18 @@ private struct WritingTabChip: View {
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .frame(maxWidth: 170, alignment: .leading)
+
+            if canClose {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 20, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("关闭标签")
+            }
         }
         .padding(.horizontal, 11)
         .frame(height: 36)

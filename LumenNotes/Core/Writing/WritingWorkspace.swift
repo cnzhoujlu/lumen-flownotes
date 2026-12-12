@@ -151,6 +151,21 @@ final class WritingWorkspace: ObservableObject {
         apply(snapshot, at: index)
     }
 
+    func closeTab(_ id: UUID) {
+        guard tabs.count > 1,
+              let index = tabs.firstIndex(where: { $0.id == id })
+        else { return }
+
+        let wasActive = id == activeTabID
+        saveCurrent()
+        tabs.remove(at: index)
+
+        if wasActive {
+            let nextIndex = min(index, tabs.count - 1)
+            switchToTab(tabs[nextIndex].id)
+        }
+    }
+
     func renameActive(to title: String) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty,

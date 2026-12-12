@@ -220,11 +220,20 @@ struct FloatingToolbar: View {
                     .opacity(1)
                     .transition(.opacity)
 
+                if toolbarDraggable {
+                    toolbarGrip
+                        .position(displayedCenter)
+                }
+
                 panel
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: state.isWriting)
+        .animation(
+            reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.88),
+            value: state.expandedTool
+        )
         .allowsHitTesting(!state.isWriting)
     }
 
@@ -307,39 +316,40 @@ struct FloatingToolbar: View {
             )
             .frame(width: size.width, height: size.height)
             .position(panelCenter(for: tool, size: size))
-            .transition(.opacity)
+            .transition(
+                .asymmetric(
+                    insertion: .move(edge: panelEdge).combined(with: .opacity),
+                    removal: .opacity
+                )
+            )
+        }
+    }
+
+    private var panelEdge: Edge {
+        switch resolvedEdge {
+        case .top: return .top
+        case .bottom: return .bottom
+        case .left: return .leading
+        case .right: return .trailing
         }
     }
 
     private var dragGesture: some Gesture {
-        LongPressGesture(minimumDuration: 0.28)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named("writingSpace")))
+        DragGesture(minimumDistance: 8, coordinateSpace: .named("writingSpace"))
             .updating($dragTranslation) { value, translation, _ in
-                switch value {
-                case .second(true, let drag?):
-                    translation = drag.translation
-                default:
-                    translation = .zero
-                }
+                translation = value.translation
             }
-            .onChanged { value in
-                if case .second(true, _) = value {
-                    if !state.isToolbarDragging {
-                        state.isToolbarDragging = true
-                        state.expandedTool = nil
-                    }
+            .onChanged { _ in
+                if !state.isToolbarDragging {
+                    state.isToolbarDragging = true
+                    state.expandedTool = nil
                 }
             }
             .onEnded { value in
-                guard case .second(true, let drag?) = value else {
-                    state.isToolbarDragging = false
-                    return
-                }
-
                 state.isToolbarDragging = false
                 let target = CGPoint(
-                    x: restingCenter.x + drag.translation.width,
-                    y: restingCenter.y + drag.translation.height
+                    x: restingCenter.x + value.translation.width,
+                    y: restingCenter.y + value.translation.height
                 )
 
                 if toolbarPosition == .free {
@@ -348,6 +358,44 @@ struct FloatingToolbar: View {
                     snapToolbar(to: target)
                 }
             }
+    }
+
+    private var toolbarGrip: some View {
+        Group {
+            if resolvedEdge.isHorizontal {
+                HStack(spacing: 2) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        Circle()
+                            .fill(Color.secondary.opacity(0.55))
+                            .frame(width: 2.5, height: 2.5)
+                    }
+                }
+                .padding(.horizontal, 5)
+                .padding(.vertical, 3)
+                .background(
+                    Color(uiColor: .secondarySystemGroupedBackground),
+                    in: Capsule()
+                )
+                .offset(y: -mainSize.height / 2 + 9)
+            } else {
+                VStack(spacing: 2) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        Circle()
+                            .fill(Color.secondary.opacity(0.55))
+                            .frame(width: 2.5, height: 2.5)
+                    }
+                }
+                .padding(.horizontal, 3)
+                .padding(.vertical, 5)
+                .background(
+                    Color(uiColor: .secondarySystemGroupedBackground),
+                    in: Capsule()
+                )
+                .offset(x: -mainSize.width / 2 + 9)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private func handleToolTap(_ tool: WritingTool) {
@@ -374,7 +422,7 @@ struct FloatingToolbar: View {
     }
 
     private func panelCenter(for tool: WritingTool, size: CGSize) -> CGPoint {
-        let margin: CGFloat = 8
+        let margin: CGFloat = 0
         let center = restingCenter
 
         var x = center.x

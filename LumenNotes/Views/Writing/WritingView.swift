@@ -257,6 +257,19 @@ struct WritingView: View {
                         if isAssetLibraryPresented {
                             assetLibraryOverlay(size: proxy.size)
                         }
+
+                        WritingPageBadge(state: workspace.state)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 6)
+                            .background(Color.primary.opacity(0.05), in: Capsule())
+                            .overlay {
+                                Capsule()
+                                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                            }
+                            .padding(.trailing, 14)
+                            .padding(.bottom, 14)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                            .allowsHitTesting(false)
                     }
                     .coordinateSpace(name: "writingSpace")
                     .dropDestination(for: AssetItem.self) { items, location in
@@ -408,8 +421,6 @@ struct WritingView: View {
             )
             workspace.state.selectTool(.text)
             workspace.commitSnapshot()
-        case .pageManager:
-            alertMessage = "页面管理为 Mock：当前 P \(workspace.state.currentPage) / \(workspace.state.pageCount)。"
         case .background:
             alertMessage = "书写页固定使用纯白 Mock 纸张，以保证 PencilKit 书写帧率。"
         case .timer:

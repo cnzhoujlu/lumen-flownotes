@@ -16,6 +16,7 @@ final class CanvasEngine {
         lastToolSignature = ""
         isApplyingDrawing = true
         canvasView.drawing = pendingDrawing
+        canvasView.undoManager?.removeAllActions()
         isApplyingDrawing = false
     }
 
@@ -29,6 +30,10 @@ final class CanvasEngine {
 
         isApplyingDrawing = true
         canvasView.drawing = drawing
+        // PencilKit keeps its own undo stack. The workspace owns undo/redo, so
+        // a programmatic restore must not leave an older stroke waiting to be
+        // replayed on the next user edit.
+        canvasView.undoManager?.removeAllActions()
         isApplyingDrawing = false
     }
 

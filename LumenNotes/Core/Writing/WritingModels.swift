@@ -311,7 +311,6 @@ enum WritingToolbarEdge: String, CaseIterable, Identifiable, Hashable {
 enum MoreTool: String, CaseIterable, Identifiable {
     case laser
     case stickyNote
-    case pageManager
     case background
     case timer
 
@@ -321,7 +320,6 @@ enum MoreTool: String, CaseIterable, Identifiable {
         switch self {
         case .laser: "激光笔"
         case .stickyNote: "便签"
-        case .pageManager: "页面管理"
         case .background: "背景"
         case .timer: "计时器"
         }
@@ -331,7 +329,6 @@ enum MoreTool: String, CaseIterable, Identifiable {
         switch self {
         case .laser: "dot.radiowaves.left.and.right"
         case .stickyNote: "note.text"
-        case .pageManager: "square.stack.3d.up"
         case .background: "rectangle.fill"
         case .timer: "timer"
         }

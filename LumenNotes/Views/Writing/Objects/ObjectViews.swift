@@ -12,16 +12,21 @@ struct CanvasObjectView: View {
 
     @State private var moveStart: CGPoint?
     @State private var rotationStart: Double?
+    @State private var dragOffset: CGSize = .zero
+    @GestureState private var liveMagnification: CGFloat = 1
 
     var body: some View {
         objectContent
             .frame(width: object.size.width, height: object.size.height)
             .opacity(object.style.opacity)
             .rotationEffect(.degrees(object.rotation))
+            .scaleEffect(liveMagnification)
+            .offset(dragOffset)
             .contentShape(Rectangle())
             .onTapGesture(perform: onSelect)
             .gesture(moveGesture)
             .simultaneousGesture(rotationGesture)
+            .simultaneousGesture(magnificationGesture)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityName)
     }
@@ -49,7 +54,11 @@ struct CanvasObjectView: View {
             .onChanged { value in
                 if moveStart == nil {
                     moveStart = object.center
+                    onSelect()
                 }
+                dragOffset = value.translation
+            }
+            .onEnded { value in
                 guard let start = moveStart else { return }
 
                 var updated = object
@@ -58,9 +67,24 @@ struct CanvasObjectView: View {
                     y: start.y + value.translation.height
                 )
                 onUpdate(updated)
-            }
-            .onEnded { _ in
                 moveStart = nil
+                dragOffset = .zero
+                onCommit()
+            }
+    }
+
+    private var magnificationGesture: some Gesture {
+        MagnificationGesture()
+            .updating($liveMagnification) { value, state, _ in
+                state = value
+            }
+            .onEnded { value in
+                var updated = object
+                updated.size = CGSize(
+                    width: max(44, object.size.width * value),
+                    height: max(44, object.size.height * value)
+                )
+                onUpdate(updated)
                 onCommit()
             }
     }
@@ -355,15 +379,22 @@ struct SelectionHandles: View {
                 .position(object.center)
 
             ForEach(handles) { handle in
-                Circle()
-                    .fill(Color.white)
-                    .overlay {
-                        Circle()
-                            .strokeBorder(accent, lineWidth: 1.5)
-                    }
-                    .frame(width: 13, height: 13)
-                    .position(handle.point)
-                    .gesture(resizeGesture(for: handle))
+                ZStack {
+                    Circle()
+                        .fill(Color.white)
+                        .overlay {
+                            Circle()
+                                .strokeBorder(accent, lineWidth: 1.5)
+                        }
+                        .frame(width: 13, height: 13)
+
+                    Color.clear
+                        .frame(width: 30, height: 30)
+                        .contentShape(Rectangle())
+                }
+                .frame(width: 30, height: 30)
+                .position(handle.point)
+                .highPriorityGesture(resizeGesture(for: handle))
             }
         }
         .allowsHitTesting(true)
@@ -378,15 +409,32 @@ struct SelectionHandles: View {
                 }
                 guard let start = startObject else { return }
 
+                let dx = value.translation.width
+                let dy = value.translation.height
+                var minX = start.frame.minX
+                var maxX = start.frame.maxX
+                var minY = start.frame.minY
+                var maxY = start.frame.maxY
+
+                if handle.direction.width < 0 {
+                    minX += dx
+                    if maxX - minX < 44 { minX = maxX - 44 }
+                } else if handle.direction.width > 0 {
+                    maxX += dx
+                    if maxX - minX < 44 { maxX = minX + 44 }
+                }
+
+                if handle.direction.height < 0 {
+                    minY += dy
+                    if maxY - minY < 44 { minY = maxY - 44 }
+                } else if handle.direction.height > 0 {
+                    maxY += dy
+                    if maxY - minY < 44 { maxY = minY + 44 }
+                }
+
                 var updated = start
-                updated.size = CGSize(
-                    width: max(44, start.size.width + value.translation.width * handle.direction.width),
-                    height: max(44, start.size.height + value.translation.height * handle.direction.height)
-                )
-                updated.center = CGPoint(
-                    x: start.center.x + value.translation.width * handle.direction.width / 2,
-                    y: start.center.y + value.translation.height * handle.direction.height / 2
-                )
+                updated.size = CGSize(width: maxX - minX, height: maxY - minY)
+                updated.center = CGPoint(x: (minX + maxX) / 2, y: (minY + maxY) / 2)
                 state.updateObject(id: object.id) { $0 = updated }
             }
             .onEnded { _ in

@@ -202,14 +202,6 @@ final class DrawingState: ObservableObject {
     // MARK: - Create objects
 
     func addShape(at point: CGPoint) {
-        var style = CanvasObjectStyle()
-        style.strokeHex = colorHex
-        style.fillHex = colorHex
-        style.fillEnabled = shapeFillEnabled
-        style.lineWidth = shapeLineWidth
-        style.linePattern = linePattern
-        style.cornerRadius = shapeCornerRadius
-
         let size: CGSize
         switch shapeKind {
         case .circle:
@@ -219,11 +211,27 @@ final class DrawingState: ObservableObject {
         case .rectangle, .ellipse:
             size = CGSize(width: 180, height: 120)
         }
+        addShape(in: CGRect(
+            x: point.x - size.width / 2,
+            y: point.y - size.height / 2,
+            width: size.width,
+            height: size.height
+        ))
+    }
+
+    func addShape(in rect: CGRect) {
+        var style = CanvasObjectStyle()
+        style.strokeHex = colorHex
+        style.fillHex = colorHex
+        style.fillEnabled = shapeFillEnabled
+        style.lineWidth = shapeLineWidth
+        style.linePattern = linePattern
+        style.cornerRadius = shapeCornerRadius
 
         let object = CanvasObject(
             kind: .shape(shapeKind),
-            center: point,
-            size: size,
+            center: CGPoint(x: rect.midX, y: rect.midY),
+            size: CGSize(width: max(44, rect.width), height: max(44, rect.height)),
             style: style
         )
         objects.append(object)
@@ -231,6 +239,15 @@ final class DrawingState: ObservableObject {
     }
 
     func addArrow(at point: CGPoint) {
+        addArrow(in: CGRect(
+            x: point.x - 100,
+            y: point.y - 40,
+            width: 200,
+            height: 80
+        ))
+    }
+
+    func addArrow(in rect: CGRect) {
         var style = CanvasObjectStyle()
         style.strokeHex = colorHex
         style.lineWidth = shapeLineWidth
@@ -238,8 +255,8 @@ final class DrawingState: ObservableObject {
 
         let object = CanvasObject(
             kind: .arrow(arrowKind),
-            center: point,
-            size: CGSize(width: 200, height: 80),
+            center: CGPoint(x: rect.midX, y: rect.midY),
+            size: CGSize(width: max(44, rect.width), height: max(44, rect.height)),
             style: style
         )
         objects.append(object)
