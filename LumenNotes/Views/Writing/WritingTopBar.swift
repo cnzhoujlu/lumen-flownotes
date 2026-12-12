@@ -13,6 +13,7 @@ struct WritingTopBar: View {
 
     @State private var isRenaming = false
     @State private var draftTitle = ""
+    @State private var expandedTab: WritingTab?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -36,7 +37,22 @@ struct WritingTopBar: View {
             .help("页面与文件")
             .accessibilityLabel("打开侧边栏")
 
-            WritingTabStrip(workspace: workspace)
+            WritingTabStrip(
+                workspace: workspace,
+                expandedTab: $expandedTab,
+                onRename: { tab in
+                    workspace.switchToTab(tab.id)
+                    draftTitle = tab.document.title
+                    isRenaming = true
+                },
+                onDuplicate: { tab in
+                    workspace.switchToTab(tab.id)
+                    workspace.duplicateActiveTab()
+                },
+                onMove: { tab, course in
+                    workspace.moveTab(tab.id, to: course)
+                }
+            )
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .layoutPriority(1)
 
@@ -164,6 +180,10 @@ struct WritingPageBadge: View {
 
 private struct WritingTabStrip: View {
     @ObservedObject var workspace: WritingWorkspace
+    @Binding var expandedTab: WritingTab?
+    let onRename: (WritingTab) -> Void
+    let onDuplicate: (WritingTab) -> Void
+    let onMove: (WritingTab, Course) -> Void
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -178,14 +198,39 @@ private struct WritingTabStrip: View {
                         },
                         onClose: {
                             workspace.closeTab(tab.id)
+                        },
+                        onExpand: {
+                            expandedTab = tab
                         }
                     )
+                    .scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                        content
+                            .scaleEffect(phase.isIdentity ? 1 : 0.94)
+                            .opacity(phase.isIdentity ? 1 : 0.62)
+                    }
                 }
             }
             .padding(.vertical, 7)
+            .padding(.horizontal, 2)
         }
-        .scrollClipDisabled()
         .scrollIndicators(.hidden)
+        .popover(item: $expandedTab, attachmentAnchor: .rect(.bounds), arrowEdge: .top) { tab in
+            TabInfoPopover(
+                tab: tab,
+                onRename: {
+                    expandedTab = nil
+                    onRename(tab)
+                },
+                onDuplicate: {
+                    expandedTab = nil
+                    onDuplicate(tab)
+                },
+                onMove: { course in
+                    expandedTab = nil
+                    onMove(tab, course)
+                }
+            )
+        }
     }
 }
 
@@ -195,6 +240,7 @@ private struct WritingTabChip: View {
     let canClose: Bool
     let onSelect: () -> Void
     let onClose: () -> Void
+    let onExpand: () -> Void
 
     var body: some View {
         HStack(spacing: 7) {
@@ -211,6 +257,16 @@ private struct WritingTabChip: View {
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .frame(maxWidth: 170, alignment: .leading)
+
+            Button(action: onExpand) {
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 20, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("文件信息")
 
             if canClose {
                 Button(action: onClose) {
@@ -275,5 +331,84 @@ private struct WritingTabChip: View {
         let activity = WritingActivity.make(document: tab.document)
         provider.registerObject(activity, visibility: .all)
         return provider
+    }
+}
+
+private struct TabInfoPopover: View {
+    let tab: WritingTab
+    let onRename: () -> Void
+    let onDuplicate: () -> Void
+    let onMove: (Course) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(tab.document.color.opacity(0.14))
+                    .frame(width: 38, height: 46)
+                    .overlay {
+                        Image(systemName: tab.document.symbol)
+                            .foregroundStyle(tab.document.color)
+                    }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(tab.document.title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(2)
+                    Text(tab.document.courseName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Divider()
+
+            infoRow("类型", tab.document.kind.title)
+            infoRow("页数", "\(tab.document.pageCount) 页")
+            infoRow("来源", "Lumen Notes 本地文件")
+            infoRow("文件 ID", tab.document.id)
+
+            Divider()
+
+            Button(action: onRename) {
+                Label("重命名", systemImage: "pencil")
+            }
+            .buttonStyle(.plain)
+
+            Button(action: onDuplicate) {
+                Label("复制文件", systemImage: "plus.square.on.square")
+            }
+            .buttonStyle(.plain)
+
+            Menu {
+                ForEach(MockData.snapshot().courses) { course in
+                    Button(course.name) {
+                        onMove(course)
+                    }
+                }
+            } label: {
+                Label("移动到课程", systemImage: "folder")
+            }
+            .buttonStyle(.plain)
+        }
+        .font(.subheadline)
+        .padding(16)
+        .frame(width: 286)
+    }
+
+    private func infoRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(title)
+                .foregroundStyle(.secondary)
+                .frame(width: 46, alignment: .leading)
+
+            Text(value)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+
+            Spacer(minLength: 0)
+        }
+        .font(.caption)
     }
 }

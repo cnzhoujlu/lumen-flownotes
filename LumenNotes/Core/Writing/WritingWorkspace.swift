@@ -251,6 +251,23 @@ final class WritingWorkspace: ObservableObject {
         objectWillChange.send()
     }
 
+    func moveTab(_ id: UUID, to course: Course) {
+        guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
+        let document = tabs[index].document
+        tabs[index].document = WritingDocument(
+            id: document.id,
+            courseID: course.id,
+            courseName: course.name,
+            title: document.title,
+            symbol: document.symbol,
+            colorHex: course.colorHex,
+            kind: document.kind,
+            initialPage: document.initialPage,
+            pageCount: document.pageCount
+        )
+        objectWillChange.send()
+    }
+
     func renameActive(to title: String) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty,
