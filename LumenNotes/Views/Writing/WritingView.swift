@@ -38,6 +38,8 @@ struct WritingView: View {
     @State private var isTimerPresented = false
     @State private var isPhotoPickerPresented = false
     @State private var isFileImporterPresented = false
+    @State private var isQuickLookPresented = false
+    @State private var quickLookURL: URL?
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var canvasSize: CGSize = .zero
     @State private var alertMessage: String?
@@ -71,6 +73,21 @@ struct WritingView: View {
         }
         .sheet(isPresented: $isPaperPickerPresented) {
             PaperStylePicker(state: workspace.state)
+        }
+        .sheet(isPresented: $isQuickLookPresented) {
+            if let quickLookURL {
+                VStack(spacing: 0) {
+                    QuickLookPreview(url: quickLookURL)
+
+                    Text("PPT 为只读预览；导出 PDF 后可在画布上书写。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(10)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground))
+                }
+                .ignoresSafeArea(edges: .bottom)
+            }
         }
         .sheet(isPresented: $sessionState.isEndSheetPresented) {
             ClassFlowEndSheet(
@@ -366,7 +383,11 @@ struct WritingView: View {
                     )
                     .fileImporter(
                         isPresented: $isFileImporterPresented,
-                        allowedContentTypes: [.pdf],
+                        allowedContentTypes: [
+                            .pdf,
+                            UTType(importedAs: "org.openxmlformats.presentationml.presentation"),
+                            UTType(importedAs: "com.microsoft.powerpoint.ppt")
+                        ],
                         allowsMultipleSelection: false
                     ) { result in
                         guard case .success(let urls) = result,
@@ -377,12 +398,22 @@ struct WritingView: View {
                         defer {
                             if access { url.stopAccessingSecurityScopedResource() }
                         }
-                        guard let data = try? Data(contentsOf: url),
-                              workspace.importPDF(
-                                data: data,
-                                title: url.deletingPathExtension().lastPathComponent
-                              )
-                        else { return }
+
+                        if url.pathExtension.lowercased() == "pdf" {
+                            guard let data = try? Data(contentsOf: url),
+                                  workspace.importPDF(
+                                    data: data,
+                                    title: url.deletingPathExtension().lastPathComponent
+                                  )
+                            else { return }
+                            return
+                        }
+
+                        guard let destination = QuickLookFileStore.copyForPreview(url) else {
+                            return
+                        }
+                        quickLookURL = destination
+                        isQuickLookPresented = true
                     }
                     .onChange(of: selectedPhoto?.itemIdentifier) { _, _ in
                         guard let item = selectedPhoto else { return }
