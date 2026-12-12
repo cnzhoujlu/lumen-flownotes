@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 
 struct CanvasObjectView: View {
     let object: CanvasObject
@@ -245,9 +246,15 @@ private struct ImageCanvasObjectView: View {
             )
             .fill(object.style.fillColor)
 
-            Image(systemName: object.symbol.isEmpty ? "photo" : object.symbol)
-                .font(.system(size: min(object.size.width, object.size.height) * 0.34, weight: .regular))
-                .foregroundStyle(Color.primary.opacity(0.58))
+            if let data = object.imageData, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: object.symbol.isEmpty ? "photo" : object.symbol)
+                    .font(.system(size: min(object.size.width, object.size.height) * 0.34, weight: .regular))
+                    .foregroundStyle(Color.primary.opacity(0.58))
+            }
         }
         .clipShape(
             RoundedRectangle(

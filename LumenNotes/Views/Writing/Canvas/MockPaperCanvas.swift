@@ -13,8 +13,8 @@ struct MockPaperCanvas: UIViewRepresentable {
 
     func makeUIView(context: Context) -> PKCanvasView {
         let canvasView = PKCanvasView()
-        canvasView.backgroundColor = .white
-        canvasView.isOpaque = true
+        canvasView.backgroundColor = .clear
+        canvasView.isOpaque = false
         canvasView.alwaysBounceVertical = false
         canvasView.alwaysBounceHorizontal = false
         canvasView.delegate = context.coordinator

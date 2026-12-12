@@ -295,6 +295,52 @@ enum ImageCropAspect: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
+enum PaperStyle: String, CaseIterable, Identifiable, Hashable, Codable {
+    case plain
+    case cream
+    case lined
+    case grid
+    case dots
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .plain: "纯白"
+        case .cream: "米白"
+        case .lined: "横线"
+        case .grid: "方格"
+        case .dots: "点阵"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .plain: "rectangle"
+        case .cream: "sun.max"
+        case .lined: "line.3.horizontal"
+        case .grid: "grid"
+        case .dots: "circle.grid.3x3"
+        }
+    }
+
+    var background: Color {
+        switch self {
+        case .plain, .lined, .grid, .dots: Color.white
+        case .cream: Color(red: 0.98, green: 0.96, blue: 0.90)
+        }
+    }
+
+    var ruleColor: Color {
+        switch self {
+        case .lined: Color(red: 0.58, green: 0.70, blue: 0.82).opacity(0.42)
+        case .grid: Color(red: 0.55, green: 0.66, blue: 0.76).opacity(0.30)
+        case .dots: Color(red: 0.35, green: 0.42, blue: 0.50).opacity(0.32)
+        case .plain, .cream: Color.clear
+        }
+    }
+}
+
 enum WritingToolbarEdge: String, CaseIterable, Identifiable, Hashable {
     case top
     case bottom
@@ -311,6 +357,7 @@ enum WritingToolbarEdge: String, CaseIterable, Identifiable, Hashable {
 enum MoreTool: String, CaseIterable, Identifiable {
     case laser
     case stickyNote
+    case photo
     case background
     case timer
 
@@ -320,6 +367,7 @@ enum MoreTool: String, CaseIterable, Identifiable {
         switch self {
         case .laser: "激光笔"
         case .stickyNote: "便签"
+        case .photo: "照片"
         case .background: "背景"
         case .timer: "计时器"
         }
@@ -329,6 +377,7 @@ enum MoreTool: String, CaseIterable, Identifiable {
         switch self {
         case .laser: "dot.radiowaves.left.and.right"
         case .stickyNote: "note.text"
+        case .photo: "photo.on.rectangle"
         case .background: "rectangle.fill"
         case .timer: "timer"
         }
@@ -398,6 +447,7 @@ struct CanvasObject: Identifiable, Equatable {
     var style: CanvasObjectStyle
     var text: String
     var symbol: String
+    var imageData: Data?
 
     init(
         id: UUID = UUID(),
@@ -407,7 +457,8 @@ struct CanvasObject: Identifiable, Equatable {
         rotation: Double = 0,
         style: CanvasObjectStyle = CanvasObjectStyle(),
         text: String = "",
-        symbol: String = "photo"
+        symbol: String = "photo",
+        imageData: Data? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -417,6 +468,7 @@ struct CanvasObject: Identifiable, Equatable {
         self.style = style
         self.text = text
         self.symbol = symbol
+        self.imageData = imageData
     }
 
     var frame: CGRect {

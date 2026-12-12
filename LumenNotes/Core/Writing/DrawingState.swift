@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import SwiftUI
+import UIKit
 
 @MainActor
 final class DrawingState: ObservableObject {
@@ -52,6 +53,7 @@ final class DrawingState: ObservableObject {
     @Published var toolbarFraction: CGFloat = 0.5
     @Published var currentPage = 52
     @Published var pageCount = 200
+    @Published var paperStyle: PaperStyle = .plain
     @Published var isLaserActive = false
 
     var color: Color {
@@ -296,6 +298,34 @@ final class DrawingState: ObservableObject {
         )
         objects.append(object)
         selectedObjectID = object.id
+    }
+
+    func addImage(_ image: UIImage, at point: CGPoint) {
+        guard let data = image.jpegData(compressionQuality: 0.86) else { return }
+        let maxSide: CGFloat = 360
+        let ratio = min(maxSide / max(image.size.width, 1), maxSide / max(image.size.height, 1))
+        let size = CGSize(
+            width: max(60, image.size.width * ratio),
+            height: max(60, image.size.height * ratio)
+        )
+
+        var style = CanvasObjectStyle()
+        style.cornerRadius = 10
+
+        let object = CanvasObject(
+            kind: .image,
+            center: point,
+            size: size,
+            style: style,
+            symbol: "photo",
+            imageData: data
+        )
+        objects.append(object)
+        selectedObjectID = object.id
+    }
+
+    func setPaperStyle(_ style: PaperStyle) {
+        paperStyle = style
     }
 
     func addAsset(_ asset: AssetItem, at point: CGPoint) {

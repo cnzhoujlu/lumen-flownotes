@@ -52,6 +52,7 @@
 		D83A99EA74030A7B0153557C /* MockWritingLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */; };
 		5AB42D9A121B526E335FEBDF /* WritingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E622C18CAFC376948D80268 /* WritingModels.swift */; };
 		0F03A80B4F2A1CD989ACB59A /* WritingRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */; };
+		BB8020A7A6480A2D48AF3C10 /* WritingTimerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87EEB65A606C946B102D38F /* WritingTimerController.swift */; };
 		09C9052F6FB741F8DBEB3A4A /* WritingWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E06ACE0E5E6D65459C408F8 /* WritingWorkspace.swift */; };
 		AA96CBB109B7F6B40151BCF1 /* AppBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27584EB525D90CFC1BD1D457 /* AppBackground.swift */; };
 		5B6F15466ED6A321865F9F72 /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = E96CB2E60F69F90B5F0117AC /* Color+Hex.swift */; };
@@ -109,8 +110,10 @@
 		5B9BD517838C7E34566C09F1 /* ObjectViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CD9E973F0C8CCC590C3651 /* ObjectViews.swift */; };
 		B9413F57CF46B56771EF73D6 /* AssetLibraryPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9F4589312EEB37120AD2B2 /* AssetLibraryPanel.swift */; };
 		265DAF3DC7E5F1808F3CB03B /* ToolPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DAB7F4AB9613DAD2CF053B /* ToolPanels.swift */; };
+		285008C23E01AAF65CE31BB2 /* PaperBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5B74BD1945FBB504813A34 /* PaperBackgroundView.swift */; };
 		CEA943275302E05B74E36ED0 /* FloatingToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CFC4AB9151482B2C7C549CE /* FloatingToolbar.swift */; };
 		812BAFF28DD0B1A8C67E6376 /* WritingWindowRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E051AAE4700C1D903F419990 /* WritingWindowRoot.swift */; };
+		59C1856295D74DA5108D37E3 /* WritingExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D1BECFE9EF57B470CEDDD5 /* WritingExtras.swift */; };
 		ACC661B91F82F438A858D2C2 /* WritingSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8699D341C03F6117E9FBB010 /* WritingSidebarView.swift */; };
 		A9741C6F2C6E9336D1B2D810 /* WritingTopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9036AB5F169F5057ED916A /* WritingTopBar.swift */; };
 		968B277E8A464940C31D4358 /* WritingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A9F0E10D569EDA07795E042 /* WritingView.swift */; };
@@ -164,6 +167,7 @@
 		3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "MockWritingLibrary.swift"; sourceTree = "<group>"; };
 		5E622C18CAFC376948D80268 /* WritingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingModels.swift"; sourceTree = "<group>"; };
 		1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingRouter.swift"; sourceTree = "<group>"; };
+		B87EEB65A606C946B102D38F /* WritingTimerController.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingTimerController.swift"; sourceTree = "<group>"; };
 		5E06ACE0E5E6D65459C408F8 /* WritingWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingWorkspace.swift"; sourceTree = "<group>"; };
 		27584EB525D90CFC1BD1D457 /* AppBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "AppBackground.swift"; sourceTree = "<group>"; };
 		E96CB2E60F69F90B5F0117AC /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "Color+Hex.swift"; sourceTree = "<group>"; };
@@ -222,8 +226,10 @@
 		B8CD9E973F0C8CCC590C3651 /* ObjectViews.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "ObjectViews.swift"; sourceTree = "<group>"; };
 		5A9F4589312EEB37120AD2B2 /* AssetLibraryPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "AssetLibraryPanel.swift"; sourceTree = "<group>"; };
 		F7DAB7F4AB9613DAD2CF053B /* ToolPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "ToolPanels.swift"; sourceTree = "<group>"; };
+		AD5B74BD1945FBB504813A34 /* PaperBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "PaperBackgroundView.swift"; sourceTree = "<group>"; };
 		3CFC4AB9151482B2C7C549CE /* FloatingToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "FloatingToolbar.swift"; sourceTree = "<group>"; };
 		E051AAE4700C1D903F419990 /* WritingWindowRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingWindowRoot.swift"; sourceTree = "<group>"; };
+		25D1BECFE9EF57B470CEDDD5 /* WritingExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingExtras.swift"; sourceTree = "<group>"; };
 		8699D341C03F6117E9FBB010 /* WritingSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingSidebarView.swift"; sourceTree = "<group>"; };
 		3F9036AB5F169F5057ED916A /* WritingTopBar.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingTopBar.swift"; sourceTree = "<group>"; };
 		0A9F0E10D569EDA07795E042 /* WritingView.swift */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.swift"; path = "WritingView.swift"; sourceTree = "<group>"; };
@@ -398,6 +404,7 @@
 				3FDB7175E8F17D2FF6326B70 /* MockWritingLibrary.swift */,
 				5E622C18CAFC376948D80268 /* WritingModels.swift */,
 				1723538BD22395AC4CEFDDA6 /* WritingRouter.swift */,
+				B87EEB65A606C946B102D38F /* WritingTimerController.swift */,
 				5E06ACE0E5E6D65459C408F8 /* WritingWorkspace.swift */,
 			);
 			name = "Writing";
@@ -612,6 +619,8 @@
 				89A1316113888BBD94AB9FCF /* Panels */,
 				E46C7C4A9AFAD9C4FE7694B0 /* Toolbar */,
 				45FDEE64C2B1B97146C5742D /* Windows */,
+				AD5B74BD1945FBB504813A34 /* PaperBackgroundView.swift */,
+				25D1BECFE9EF57B470CEDDD5 /* WritingExtras.swift */,
 				8699D341C03F6117E9FBB010 /* WritingSidebarView.swift */,
 				3F9036AB5F169F5057ED916A /* WritingTopBar.swift */,
 				0A9F0E10D569EDA07795E042 /* WritingView.swift */,
@@ -790,6 +799,7 @@
 				D83A99EA74030A7B0153557C /* MockWritingLibrary.swift in Sources */,
 				5AB42D9A121B526E335FEBDF /* WritingModels.swift in Sources */,
 				0F03A80B4F2A1CD989ACB59A /* WritingRouter.swift in Sources */,
+				BB8020A7A6480A2D48AF3C10 /* WritingTimerController.swift in Sources */,
 				09C9052F6FB741F8DBEB3A4A /* WritingWorkspace.swift in Sources */,
 				AA96CBB109B7F6B40151BCF1 /* AppBackground.swift in Sources */,
 				5B6F15466ED6A321865F9F72 /* Color+Hex.swift in Sources */,
@@ -845,8 +855,10 @@
 				5B9BD517838C7E34566C09F1 /* ObjectViews.swift in Sources */,
 				B9413F57CF46B56771EF73D6 /* AssetLibraryPanel.swift in Sources */,
 				265DAF3DC7E5F1808F3CB03B /* ToolPanels.swift in Sources */,
+				285008C23E01AAF65CE31BB2 /* PaperBackgroundView.swift in Sources */,
 				CEA943275302E05B74E36ED0 /* FloatingToolbar.swift in Sources */,
 				812BAFF28DD0B1A8C67E6376 /* WritingWindowRoot.swift in Sources */,
+				59C1856295D74DA5108D37E3 /* WritingExtras.swift in Sources */,
 				ACC661B91F82F438A858D2C2 /* WritingSidebarView.swift in Sources */,
 				A9741C6F2C6E9336D1B2D810 /* WritingTopBar.swift in Sources */,
 				968B277E8A464940C31D4358 /* WritingView.swift in Sources */,

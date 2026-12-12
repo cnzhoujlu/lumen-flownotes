@@ -1,4 +1,6 @@
+import PhotosUI
 import SwiftUI
+import UIKit
 
 private enum WritingPresentation {
     case writing
@@ -31,8 +33,14 @@ struct WritingView: View {
     @State private var presentation: WritingPresentation = .writing
     @State private var isAssetLibraryPresented = false
     @State private var isSidebarPresented = false
+    @State private var isPaperPickerPresented = false
+    @State private var isTimerPresented = false
+    @State private var isPhotoPickerPresented = false
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var canvasSize: CGSize = .zero
     @State private var alertMessage: String?
     @StateObject private var canvasViewport = CanvasViewport()
+    @StateObject private var timerController = WritingTimerController()
 
     init(
         documents: [WritingDocument],
@@ -58,6 +66,9 @@ struct WritingView: View {
             case .review:
                 reviewContent
             }
+        }
+        .sheet(isPresented: $isPaperPickerPresented) {
+            PaperStylePicker(state: workspace.state)
         }
         .sheet(isPresented: $sessionState.isEndSheetPresented) {
             ClassFlowEndSheet(
@@ -88,6 +99,7 @@ struct WritingView: View {
             sessionState.layerVisibility.reviewInk = newValue
         }
         .onDisappear {
+            timerController.pause()
             sessionState.isActivePopoverPresented = false
             sessionState.isLayerPanelPresented = false
             if sessionState.phase == .active {
@@ -218,7 +230,11 @@ struct WritingView: View {
 
                 GeometryReader { proxy in
                     ZStack(alignment: .topLeading) {
-                        Color.white
+                        workspace.state.paperStyle.background
+
+                        PaperBackgroundView(style: workspace.state.paperStyle)
+                            .scaleEffect(canvasViewport.scale, anchor: .topLeading)
+                            .offset(canvasViewport.offset)
 
                         MockPaperCanvas(
                             state: workspace.state,
@@ -283,6 +299,24 @@ struct WritingView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                             .allowsHitTesting(false)
 
+                        if isTimerPresented {
+                            WritingTimerOverlay(
+                                controller: timerController,
+                                onClose: {
+                                    timerController.pause()
+                                    isTimerPresented = false
+                                }
+                            )
+                            .padding(.top, 12)
+                            .padding(.trailing, 14)
+                            .frame(
+                                maxWidth: .infinity,
+                                maxHeight: .infinity,
+                                alignment: .topTrailing
+                            )
+                            .zIndex(15)
+                        }
+
                         if isSidebarPresented {
                             WritingSidebarView(
                                 workspace: workspace,
@@ -300,6 +334,12 @@ struct WritingView: View {
                         }
                     }
                     .coordinateSpace(name: "writingSpace")
+                    .onAppear {
+                        canvasSize = proxy.size
+                    }
+                    .onChange(of: proxy.size) { _, newSize in
+                        canvasSize = newSize
+                    }
                     .dropDestination(for: AssetItem.self) { items, location in
                         guard let item = items.first else { return false }
                         workspace.state.addAsset(item, at: location)
@@ -307,6 +347,29 @@ struct WritingView: View {
                         isAssetLibraryPresented = false
                         workspace.commitSnapshot()
                         return true
+                    }
+                    .photosPicker(
+                        isPresented: $isPhotoPickerPresented,
+                        selection: $selectedPhoto,
+                        matching: .images
+                    )
+                    .onChange(of: selectedPhoto?.itemIdentifier) { _, _ in
+                        guard let item = selectedPhoto else { return }
+                        Task {
+                            guard let data = try? await item.loadTransferable(type: Data.self),
+                                  let image = UIImage(data: data)
+                            else { return }
+
+                            await MainActor.run {
+                                let point = CGPoint(
+                                    x: max(180, canvasSize.width / 2),
+                                    y: max(140, canvasSize.height / 2)
+                                )
+                                workspace.state.addImage(image, at: point)
+                                workspace.commitSnapshot()
+                                selectedPhoto = nil
+                            }
+                        }
                     }
                 }
             }
@@ -455,10 +518,15 @@ struct WritingView: View {
             )
             workspace.state.selectTool(.text)
             workspace.commitSnapshot()
+        case .photo:
+            isPhotoPickerPresented = true
         case .background:
-            alertMessage = "书写页固定使用纯白 Mock 纸张，以保证 PencilKit 书写帧率。"
+            isPaperPickerPresented = true
         case .timer:
-            alertMessage = "计时器功能将在后续阶段接入。"
+            isTimerPresented.toggle()
+            if !isTimerPresented {
+                timerController.pause()
+            }
         }
     }
 }
